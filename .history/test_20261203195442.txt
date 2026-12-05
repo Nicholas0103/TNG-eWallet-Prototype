@@ -1,0 +1,102 @@
+function renderRoutineGroups() {
+    const container = document.getElementById('routineGroupsContainer');
+    if (!container) return;
+
+    if (routineGroups.length === 0) {
+        container.innerHTML = `<div class="surface-card rounded-2xl py-6 px-4 text-center text-xs text-muted leading-relaxed" style="color: var(--text-primary);">No custom shortcuts yet.<br>Tap <strong>"New Shortcut +"</strong> to create one!</div>`;
+        return;
+    }
+
+    container.innerHTML = routineGroups.map(group => {
+        const isMenuOpen = openMenuRoutineId === group.id;
+        const isConfirming = confirmDeleteId === group.id;
+
+        const itemsHtml = group.items.map(id => {
+            const srv = allAvailableServices.find(s => s.id === id);
+            if (!srv) return '';
+            return `
+                <button onclick="showToast('Opened ${srv.name}'); announce('${srv.name}')"
+                        class="flex flex-col items-center gap-1.5 shrink-0 w-14 active:scale-95 transition">
+                    <div class="w-11 h-11 rounded-2xl btn-primary flex items-center justify-center shadow-xs">
+                        <i data-lucide="${srv.icon}" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-[11px] font-semibold truncate w-full text-center">${srv.name}</span>
+                </button>
+            `;
+        }).join('');
+
+        return `
+            <div id="routine-card-${group.id}" class="surface-card rounded-3xl p-3.5 transition-all relative" style="color: var(--text-primary);">
+                <!-- Folder Header Row -->
+                <div onclick="toggleRoutineExpand('${group.id}')" class="flex items-center justify-between cursor-pointer select-none">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-12 h-12 rounded-2xl btn-primary flex items-center justify-center shrink-0">
+                            <i data-lucide="${group.icon || 'folder'}" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <h4 class="font-extrabold text-sm truncate">${group.name}</h4>
+                            <p class="text-xs text-muted truncate">${group.desc || 'Tailored to your daily routine'}</p>
+                        </div>
+                    </div>
+
+                    <!-- Right Controls: Three-Dots Menu + Smoothly Rotating Arrow -->
+                    <div class="flex items-center gap-1 shrink-0 ml-2 relative">
+                        <button type="button"
+                                onclick="toggleRoutineMenu(event, '${group.id}')"
+                                aria-label="Options for ${group.name}"
+                                class="w-8 h-8 rounded-full hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center text-muted transition">
+                            <i data-lucide="more-vertical" class="w-4 h-4"></i>
+                        </button>
+
+                        <div id="routine-arrow-${group.id}"
+                             class="w-7 h-7 flex items-center justify-center text-brand-primary transition-transform duration-300 ${group.expanded ? '-rotate-90' : 'rotate-0'}">
+                            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                        </div>
+
+                        <!-- Floating Dropdown Menu -->
+                        ${isMenuOpen ? `
+                            <div onclick="event.stopPropagation()"
+                                 class="surface-card border border-theme rounded-2xl shadow-lg p-1.5 w-40 absolute right-7 top-9 z-30 space-y-1">
+                                <button type="button"
+                                        onclick="openMenuRoutineId = null; openShortcutModal('${group.id}')"
+                                        class="w-full px-3 py-2 rounded-xl text-left text-xs font-bold flex items-center gap-2 hover:opacity-80 surface-alt transition">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5 text-brand-primary"></i>
+                                    <span>Edit Shortcut</span>
+                                </button>
+
+                                ${!isConfirming ? `
+                                    <button type="button"
+                                            onclick="requestDeleteRoutine(event, '${group.id}')"
+                                            class="w-full px-3 py-2 rounded-xl text-left text-xs font-bold text-rose-500 flex items-center gap-2 hover:bg-rose-500/10 transition">
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                        <span>Delete</span>
+                                    </button>
+                                ` : `
+                                    <button type="button"
+                                            onclick="deleteRoutineGroup('${group.id}')"
+                                            class="w-full px-3 py-2 rounded-xl text-left text-xs font-extrabold bg-rose-500 text-white flex items-center gap-2 active:scale-95 transition">
+                                        <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+                                        <span>Confirm Delete?</span>
+                                    </button>
+                                `}
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+
+                <!-- Always-Rendered Drawer for Smooth CSS Grid Animation -->
+                <div id="routine-drawer-${group.id}" class="accordion-drawer ${group.expanded ? 'is-open' : ''}">
+                    <div class="accordion-inner">
+                        <div class="surface-alt rounded-2xl py-2.5 px-2 overflow-x-auto no-scrollbar">
+                            <div class="flex items-center gap-1.5">
+                                ${itemsHtml || '<span class="text-xs text-muted py-2">No items added</span>'}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    lucide.createIcons();
+}

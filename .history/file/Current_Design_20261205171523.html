@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Current Touch 'n Go eWallet UI - Baseline HCI Audit (BIBWB1113)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #e2e8f0;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 20px 20px;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        /* Mobile Frame matching iOS 390x844 viewport */
+        .phone-frame {
+            width: 100%;
+            max-width: 390px;
+            height: 844px;
+            max-height: 92vh;
+            background-color: #f3f5f9;
+            color: #0f172a;
+            border-radius: 44px;
+            box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.35), 0 0 0 10px #1e293b;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Vibrant TNG Blue-to-Purple Gradient Header */
+        .tng-gradient-header {
+            background: linear-gradient(135deg, #0b4db8 0%, #1d5ce6 45%, #5b3cc4 85%, #6d28d9 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tng-gradient-header::before {
+            content: '';
+            position: absolute;
+            top: -40px;
+            right: -30px;
+            width: 210px;
+            height: 210px;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.45) 0%, rgba(124, 58, 237, 0) 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .tng-gradient-header::after {
+            content: '';
+            position: absolute;
+            bottom: -30px;
+            left: 15%;
+            width: 180px;
+            height: 140px;
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.38) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* Elevated Center Scan Button Gradient */
+        .tng-scan-orb {
+            background: linear-gradient(135deg, #2563eb 0%, #38bdf8 50%, #8b5cf6 100%);
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.45);
+        }
+
+        /* Scrollable Viewport */
+        .app-scroll {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding-bottom: 94px;
+            scroll-behavior: smooth;
+        }
+
+        .app-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .app-scroll::-webkit-scrollbar-thumb {
+            background: rgba(100, 116, 139, 0.25);
+            border-radius: 99px;
+        }
+
+        /* Horizontal Carousel Track */
+        .carousel-track {
+            display: flex;
+            transition: transform 0.38s cubic-bezier(0.25, 0.8, 0.25, 1);
+            gap: 10px;
+        }
+
+        /* HCI Audit Red Overlay Highlight */
+        .hci-pin {
+            display: none;
+            animation: pulseBadge 1.8s infinite;
+        }
+        .hci-audit-active .hci-pin {
+            display: inline-flex;
+        }
+        .hci-audit-active .hci-zone {
+            outline: 2.5px dashed #ef4444;
+            outline-offset: 2px;
+            position: relative;
+        }
+
+        @keyframes pulseBadge {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .view-panel {
+            animation: fadeIn 0.2s ease-out;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Desktop Presentation Showcase Wrapper -->
+    <div class="max-w-6xl w-full flex flex-col lg:flex-row items-center justify-center gap-24">
+
+        <!-- Left Side: HCI Audit & Pain-Point Inspector Card -->
+        <aside class="w-full lg:max-w-sm bg-white/95 backdrop-blur p-6 rounded-3xl shadow-xl border border-slate-200 text-slate-800 space-y-4">
+            <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-bold">
+                    <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
+                    CURRENT UI ISSUES
+                </span>
+                <span class="text-[11px] font-bold text-slate-400">BIBWB1113</span>
+            </div>
+
+            <div>
+                <h1 class="text-xl font-extrabold tracking-tight text-slate-900">Current Touch 'n Go eWallet</h1>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                    Interactive recreation of the existing app interface. It highlights usability flaws for the <strong>Before vs. After</strong> report comparison.
+                </p>
+            </div>
+
+            <!-- Interactive HCI Overlay Switch -->
+            <div class="p-3.5 rounded-2xl bg-rose-50/80 border border-rose-200 flex items-center justify-between gap-3">
+                <div>
+                    <p class="text-xs font-extrabold text-rose-900">HCI Issue Highlight Pins</p>
+                    <p class="text-[11px] text-rose-700">Overlay red callout tags on screen</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                    <input type="checkbox" id="auditToggle" onchange="toggleAuditOverlay(this.checked)" class="sr-only peer">
+                    <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-rose-600"></div>
+                </label>
+            </div>
+
+            <!-- 4 Audited HCI Pain Points -->
+            <div class="space-y-2.5 text-xs text-slate-700">
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-rose-600 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">1</span>
+                    <div>
+                        <p class="font-bold text-slate-900">Visual Clutter & Ad Dominance</p>
+                        <p class="text-[11px] text-slate-600 text-justify">Large Evian & AIA promo banners + 3 promo cards occupy ~45% of the primary viewport.</p>
+                    </div>
+                </div>
+
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-rose-600 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">2</span>
+                    <div>
+                        <p class="font-bold text-slate-900">Missing Core "Pay" Button</p>
+                        <p class="text-[11px] text-slate-600 text-justify">Top card prioritizes GOfinance & Near Me instead of a direct merchant "Pay" QR code.</p>
+                    </div>
+                </div>
+
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-rose-600 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">3</span>
+                    <div>
+                        <p class="font-bold text-slate-900">Buried User Favourites</p>
+                        <p class="text-[11px] text-slate-600 text-justify">"My Favourites" is pushed below the fold beneath Recommended financial upsells.</p>
+                    </div>
+                </div>
+
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-rose-600 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">4</span>
+                    <div>
+                        <p class="font-bold text-slate-900">Limited Accessibility Support</p>
+                        <p class="text-[11px] text-slate-600 text-justify">No high-contrast B&W mode, font scaling, or simplified layout for elderly/low-vision users.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-200 space-y-2">
+                <p class="text-xs font-bold text-slate-700">Choose a prototype</p>
+                <div class="grid grid-cols-2 gap-2">
+                    <a href="Current_Design.html" aria-current="page" class="flex items-center justify-center px-3 py-2 text-xs font-semibold rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition">Current Design</a>
+                    <a href="../index.html" class="flex items-center justify-center px-3 py-2 text-xs font-semibold rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition">New Design</a>
+                </div>
+            </div>
+
+            <!--<div class="pt-2 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
+                <span>Tap tabs & carousel to test</span>
+                <button onclick="resetDemo()" class="font-bold text-blue-600 hover:underline">Reset View</button>
+            </div>-->
+        </aside>
+
+        <!-- Right Side: Interactive Current TNG Mobile App Frame -->
+        <main id="phoneFrame" class="phone-frame">
+
+            <!-- Toast Banner -->
+            <div id="toast" class="hidden absolute top-14 left-4 right-4 z-50 bg-slate-900/95 text-white px-4 py-2.5 rounded-2xl shadow-lg text-xs font-semibold flex items-center gap-2">
+                <i data-lucide="info" class="w-4 h-4 text-sky-400 shrink-0"></i>
+                <span id="toastText">Simulated action</span>
+            </div>
+
+            <!-- ==================== SCROLLABLE CONTENT ==================== -->
+            <div id="appScroll" class="app-scroll">
+
+                <!-- ==================== TAB 1: HOME (EXACT REFERENCE RECREATION) ==================== -->
+                <section id="tab-home" class="view-panel">
+                    
+                    <!-- Top Gradient Header & Status Bar -->
+                    <div class="tng-gradient-header text-white px-4 pt-3 pb-14">
+                        <!-- iOS Status Bar -->
+                        <div class="flex items-center justify-between text-xs font-bold px-2 mb-3 select-none">
+                            <span>9:41</span>
+                            <div class="w-24 h-5 bg-black rounded-full"></div>
+                            <div class="flex items-center gap-1.5">
+                                <i data-lucide="signal" class="w-3.5 h-3.5"></i>
+                                <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+                                <i data-lucide="battery-full" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+
+                        <!-- Top Header Row: Country Pill ("MY") + Search Bar ("Budi95") -->
+                        <div class="flex items-center gap-2.5 mb-4 relative z-10">
+                            <!-- Country Pill with Stylized KL Skyline & Flag -->
+                            <button onclick="showToast('Region: Malaysia (MYR)')" class="h-9 px-2.5 rounded-full bg-gradient-to-r from-sky-900/80 via-blue-700/80 to-amber-500/70 border border-white/30 flex items-center gap-1.5 shrink-0 shadow-xs">
+                                <span class="text-sm leading-none">🇲🇾</span>
+                                <span class="text-xs font-extrabold tracking-tight text-white">MY</span>
+                                <i data-lucide="landmark" class="w-3.5 h-3.5 text-amber-200 opacity-90"></i>
+                            </button>
+
+                            <!-- White Pill Search Bar -->
+                            <div class="flex-1 h-9 bg-white rounded-full px-3.5 flex items-center gap-2 shadow-xs">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                                <input id="homeSearchInput" type="text" placeholder="Budi95" oninput="handleSearch(this.value)" class="w-full bg-transparent text-xs font-medium text-slate-700 placeholder-slate-500 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Balance Row: Total asset + RM **** + Eye + Shield | + Add Money > -->
+                        <div class="flex items-center justify-between px-1 relative z-10 hci-zone rounded-2xl p-1">
+                            <!-- HCI Issue #4 Pin -->
+                            <span class="hci-pin absolute -top-2 left-28 z-30 bg-rose-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow">
+                                #4 Low Contrast / Small Text
+                            </span>
+
+                            <div>
+                                <div class="flex items-center gap-1.5 text-xs text-white/90 font-medium mb-0.5">
+                                    <span>Total asset</span>
+                                    <button onclick="toggleAssetVisibility()" aria-label="Toggle asset visibility" class="p-0.5 rounded hover:bg-white/15 transition">
+                                        <i id="assetEyeIcon" data-lucide="eye-off" class="w-3.5 h-3.5 text-white/90"></i>
+                                    </button>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-2xl font-extrabold tracking-tight">RM</span>
+                                    <span id="assetValue" class="text-2xl font-extrabold tracking-widest">****</span>
+                                    <i data-lucide="shield" class="w-4 h-4 text-white/90 ml-0.5"></i>
+                                </div>
+                            </div>
+
+                            <button onclick="openTopupModal()" class="px-3.5 py-2 rounded-full border border-white/80 bg-white/10 hover:bg-white/20 active:scale-95 transition text-xs font-bold flex items-center gap-1 shadow-xs">
+                                <span>Add Money</span>
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Overlapping White 4-Icon Card (GOfinance, Near Me, Bills, Transport) -->
+                    <div class="px-4 -mt-10 relative z-20">
+                        <div class="bg-white rounded-2xl shadow-md border border-slate-100 px-3 py-3.5 hci-zone">
+                            <!-- HCI Issue #2 Pin -->
+                            <span class="hci-pin absolute -top-3 right-3 z-30 bg-rose-600 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shadow">
+                                #2 No Direct "Pay" Icon
+                            </span>
+
+                            <div class="grid grid-cols-4 gap-1 text-center">
+                                <button onclick="showToast('Opened GOfinance')" class="flex flex-col items-center gap-1.5 p-1 rounded-xl hover:bg-slate-50 active:scale-95 transition">
+                                    <div class="w-11 h-11 rounded-2xl bg-amber-50 flex items-center justify-center">
+                                        <div class="w-7 h-7 rounded-full bg-amber-400 text-white flex items-center justify-center font-extrabold text-xs shadow-xs">$</div>
+                                    </div>
+                                    <span class="text-[11px] font-semibold text-slate-700 tracking-tight">GOfinance</span>
+                                </button>
+
+                                <button onclick="showToast('Opened Near Me Merchants')" class="flex flex-col items-center gap-1.5 p-1 rounded-xl hover:bg-slate-50 active:scale-95 transition">
+                                    <div class="w-11 h-11 rounded-2xl bg-orange-50 flex items-center justify-center">
+                                        <i data-lucide="utensils" class="w-6 h-6 text-orange-500"></i>
+                                    </div>
+                                    <span class="text-[11px] font-semibold text-slate-700 tracking-tight">Near Me</span>
+                                </button>
+
+                                <button onclick="showToast('Opened Utility Bills')" class="flex flex-col items-center gap-1.5 p-1 rounded-xl hover:bg-slate-50 active:scale-95 transition">
+                                    <div class="w-11 h-11 rounded-2xl bg-indigo-50 flex items-center justify-center">
+                                        <i data-lucide="receipt" class="w-6 h-6 text-indigo-500"></i>
+                                    </div>
+                                    <span class="text-[11px] font-semibold text-slate-700 tracking-tight">Bills</span>
+                                </button>
+
+                                <button onclick="showToast('Opened Transit & Transport')" class="flex flex-col items-center gap-1.5 p-1 rounded-xl hover:bg-slate-50 active:scale-95 transition">
+                                    <div class="w-11 h-11 rounded-2xl bg-sky-50 flex items-center justify-center">
+                                        <i data-lucide="train-front" class="w-6 h-6 text-sky-500"></i>
+                                    </div>
+                                    <span class="text-[11px] font-semibold text-slate-700 tracking-tight">Transport</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Middle Cluttered Bento Grid: Grow your money / GOrewards + BUDI95 -->
+                    <div class="px-4 mt-3.5">
+                        <div class="grid grid-cols-2 gap-2.5 hci-zone rounded-2xl">
+                            <!-- Left Stacked Cards -->
+                            <div class="flex flex-col gap-2.5">
+                                <!-- Grow your money -->
+                                <button onclick="showToast('GO+ Investment Promo')" class="bg-white rounded-2xl p-3 shadow-xs border border-slate-100 flex items-center gap-2.5 text-left hover:bg-slate-50 transition">
+                                    <div class="w-9 h-9 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0">
+                                        <i data-lucide="sprout" class="w-5 h-5 text-emerald-600"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-extrabold text-slate-800 leading-tight truncate">Grow your money</p>
+                                        <p class="text-[10px] text-slate-500 mt-0.5 truncate">Start with just RM10</p>
+                                    </div>
+                                </button>
+
+                                <!-- GOrewards -->
+                                <div class="bg-white rounded-2xl p-3 shadow-xs border border-slate-100 flex items-center gap-2.5">
+                                    <div class="w-9 h-9 rounded-xl bg-amber-50 flex items-center justify-center shrink-0">
+                                        <i data-lucide="gift" class="w-5 h-5 text-amber-500"></i>
+                                    </div>
+                                    <div class="min-w-0 flex-1">
+                                        <p class="text-xs font-extrabold text-slate-800 leading-tight">GOrewards</p>
+                                        <button onclick="showToast('Joined GOrewards Loyalty')" class="mt-1 px-3 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold hover:bg-blue-700 transition">
+                                            Join Now
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right Card: BUDI95 Fuel Subsidy -->
+                            <div class="bg-white rounded-2xl p-3 shadow-xs border border-slate-100 flex flex-col justify-between">
+                                <div class="flex items-start gap-2">
+                                    <div class="w-8 h-8 rounded-full bg-blue-900 text-white flex flex-col items-center justify-center shrink-0 border-2 border-amber-400">
+                                        <span class="text-[7px] font-black leading-none">BUDI</span>
+                                        <span class="text-[7px] font-extrabold text-amber-300 leading-none">RON95</span>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-extrabold text-slate-900 leading-tight">BUDI95</p>
+                                        <p class="text-[10px] text-slate-500 leading-tight mt-0.5">Buy RON95 fuel now</p>
+                                    </div>
+                                </div>
+
+                                <button onclick="checkFuelBalance()" class="mt-2 bg-slate-100/90 hover:bg-slate-200/70 transition rounded-xl p-2 flex items-center justify-between gap-1.5 text-left">
+                                    <span id="fuelStatusText" class="text-[10px] font-medium text-slate-600 leading-tight">Tap to view your fuel balance</span>
+                                    <div class="w-7 h-7 rounded-full bg-white border border-blue-200 flex items-center justify-center shrink-0 shadow-2xs">
+                                        <i data-lucide="fuel" class="w-3.5 h-3.5 text-blue-600"></i>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Large Horizontal Carousel Ad Banner (Evian + Peeking AIA Card) -->
+                    <div class="mt-3.5 pl-4 relative hci-zone">
+                        <!-- HCI Issue #1 Pin -->
+                        <span class="hci-pin absolute -top-2.5 left-6 z-30 bg-rose-600 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shadow">
+                            #1 Intrusive Commercial Ad Banner
+                        </span>
+
+                        <div class="overflow-hidden">
+                            <div id="adCarouselTrack" class="carousel-track">
+                                
+                                <!-- Slide 1: Pink & Cyan Lifestyle Water Ad (Matches Reference Screenshot) -->
+                                <div onclick="showToast('External Ad: Evian #liveyoung Campaign')" class="w-[318px] h-36 rounded-2xl overflow-hidden shrink-0 flex shadow-sm cursor-pointer relative select-none">
+                                    <!-- Left Pink Half -->
+                                    <div class="w-1/2 bg-gradient-to-br from-pink-200 via-pink-300 to-rose-200 p-3 flex flex-col justify-between text-white">
+                                        <span class="text-[9px] italic font-semibold text-white/95 drop-shadow-xs">Luka Sabbat</span>
+                                        <div>
+                                            <p class="text-sm font-black italic leading-[1.05] tracking-tight drop-shadow-xs">I WANNA BE WHAT I WANNA</p>
+                                            <p class="text-[8px] font-medium mt-1 text-white/95">I wanna #liveyoung</p>
+                                        </div>
+                                        <div class="flex items-center gap-1 text-[10px] font-extrabold tracking-tight text-white/95">
+                                            <i data-lucide="mountain" class="w-3 h-3"></i>
+                                            <span>evian</span>
+                                        </div>
+                                    </div>
+                                    <!-- Right Cyan Half -->
+                                    <div class="w-1/2 bg-gradient-to-b from-cyan-400 to-sky-300 p-3 flex flex-col justify-between items-end text-white relative">
+                                        <span class="text-[8px] font-bold text-right leading-tight">Natural<br>electrolytes</span>
+                                        <!-- Stylized Bottle Illustration -->
+                                        <div class="my-auto mx-auto w-9 h-20 rounded-xl bg-white/45 border border-white/80 backdrop-blur-xs flex items-center justify-center -rotate-12 shadow-xs">
+                                            <span class="bg-pink-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-xs">evian</span>
+                                        </div>
+                                        <span class="text-[7px] uppercase tracking-widest opacity-80">Sponsored</span>
+                                    </div>
+                                </div>
+
+                                <!-- Slide 2: Red AIA Insurance Banner (Peeking on right edge initially) -->
+                                <div onclick="showToast('External Ad: AIA Insurance Promo')" class="w-[318px] h-36 rounded-2xl overflow-hidden shrink-0 bg-gradient-to-r from-rose-700 to-red-600 p-4 text-white flex flex-col justify-between shadow-sm cursor-pointer">
+                                    <div class="flex items-center gap-1.5">
+                                        <div class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center">
+                                            <i data-lucide="mountain-snow" class="w-3.5 h-3.5"></i>
+                                        </div>
+                                        <span class="text-xs font-extrabold tracking-wider">AIA</span>
+                                    </div>
+                                    <div>
+                                        <p class="text-base font-black leading-tight">Get your Family Covered with AIA</p>
+                                        <p class="text-[11px] text-rose-100 mt-1">Instant protection from RM 15/month</p>
+                                    </div>
+                                    <span class="w-fit px-3 py-1 rounded-full bg-white text-rose-700 text-[10px] font-extrabold">Learn More</span>
+                                </div>
+
+                                <!-- Slide 3: Cashback Credit Card Promo -->
+                                <div onclick="showToast('External Ad: Visa Cashback Promo')" class="w-[318px] h-36 rounded-2xl overflow-hidden shrink-0 bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-900 p-4 text-white flex flex-col justify-between shadow-sm cursor-pointer">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Touch 'n Go Visa</span>
+                                    <div>
+                                        <p class="text-base font-black leading-tight">Earn 5% Unlimited Cashback Overseas</p>
+                                        <p class="text-[11px] text-slate-300 mt-1">Zero annual fee &amp; zero markup</p>
+                                    </div>
+                                    <span class="w-fit px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold">Apply Now</span>
+                                </div>
+
+                                <!-- Slide 4: Lazada / E-Commerce Voucher -->
+                                <div onclick="showToast('External Ad: E-Commerce Payday Sale')" class="w-[318px] h-36 rounded-2xl overflow-hidden shrink-0 bg-gradient-to-r from-orange-500 to-pink-600 p-4 text-white flex flex-col justify-between shadow-sm cursor-pointer">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider bg-black/20 w-fit px-2 py-0.5 rounded">Payday Voucher</span>
+                                    <div>
+                                        <p class="text-base font-black leading-tight">RM 18 OFF Checkout with eWallet</p>
+                                        <p class="text-[11px] text-orange-100 mt-1">Limited daily redemption • T&amp;C apply</p>
+                                    </div>
+                                    <span class="w-fit px-3 py-1 rounded-full bg-white text-orange-600 text-[10px] font-extrabold">Collect Now</span>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- Carousel Pagination Dots -->
+                        <div class="flex items-center justify-center gap-1.5 mt-2.5 pr-4">
+                            <button onclick="goToSlide(0)" class="ad-dot w-4 h-1.5 rounded-full bg-blue-600 transition-all" aria-label="Slide 1"></button>
+                            <button onclick="goToSlide(1)" class="ad-dot w-1.5 h-1.5 rounded-full bg-slate-300 transition-all" aria-label="Slide 2"></button>
+                            <button onclick="goToSlide(2)" class="ad-dot w-1.5 h-1.5 rounded-full bg-slate-300 transition-all" aria-label="Slide 3"></button>
+                            <button onclick="goToSlide(3)" class="ad-dot w-1.5 h-1.5 rounded-full bg-slate-300 transition-all" aria-label="Slide 4"></button>
+                        </div>
+                    </div>
+
+                    <!-- Recommended Section (Financial Upsells) -->
+                    <div class="px-4 mt-4">
+                        <h2 class="text-sm font-extrabold text-slate-900 mb-3">Recommended</h2>
+                        <div class="grid grid-cols-4 gap-2 text-center">
+                            <button onclick="showToast('Recommended: Apply Visa Card')" class="flex flex-col items-center gap-1.5 p-1.5 rounded-xl hover:bg-white transition">
+                                <div class="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
+                                    <i data-lucide="credit-card" class="w-5 h-5 text-blue-600"></i>
+                                </div>
+                                <span class="text-[11px] font-medium text-slate-700 leading-tight">Visa Card</span>
+                            </button>
+
+                            <button onclick="showToast('Recommended: SafeTrip Insurance')" class="flex flex-col items-center gap-1.5 p-1.5 rounded-xl hover:bg-white transition">
+                                <div class="w-10 h-10 rounded-xl bg-sky-50 flex items-center justify-center">
+                                    <i data-lucide="briefcase" class="w-5 h-5 text-sky-600"></i>
+                                </div>
+                                <span class="text-[11px] font-medium text-slate-700 leading-tight">SafeTrip</span>
+                            </button>
+
+                            <button onclick="showToast('Recommended: CardMatch')" class="flex flex-col items-center gap-1.5 p-1.5 rounded-xl hover:bg-white transition">
+                                <div class="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center">
+                                    <i data-lucide="wallet-cards" class="w-5 h-5 text-amber-600"></i>
+                                </div>
+                                <span class="text-[11px] font-medium text-slate-700 leading-tight">CardMatch</span>
+                            </button>
+
+                            <button onclick="showToast('Recommended: Investment Portal')" class="flex flex-col items-center gap-1.5 p-1.5 rounded-xl hover:bg-white transition">
+                                <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center">
+                                    <i data-lucide="trending-up" class="w-5 h-5 text-indigo-600"></i>
+                                </div>
+                                <span class="text-[11px] font-medium text-slate-700 leading-tight">Investment</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- My Favourites Section (Pushed Below the Fold) -->
+                    <div class="px-4 mt-4 pb-4 relative hci-zone rounded-2xl">
+                        <!-- HCI Issue #3 Pin -->
+                        <span class="hci-pin absolute -top-2.5 right-4 z-30 bg-rose-600 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shadow">
+                            #3 Buried Below Ads
+                        </span>
+
+                        <div class="flex items-center gap-2.5 mb-2.5">
+                            <h2 class="text-sm font-extrabold text-slate-900">My Favourites</h2>
+                            <button onclick="showToast('Edit Favourites (Buried at bottom of screen)')" class="text-xs font-bold text-blue-600 hover:underline">Edit</button>
+                        </div>
+
+                        <div class="grid grid-cols-4 gap-2 text-center">
+                            <button onclick="showToast('Opened Toll & RFID')" class="flex flex-col items-center gap-1.5 p-1.5 rounded-xl bg-white border border-slate-100">
+                                <div class="w-9 h-9 rounded-xl bg-blue-50 flex items-center justify-center">
+                                    <i data-lucide="car" class="w-4 h-4 text-blue-600"></i>
+                                </div>
+                                <span class="text-[10px] font-medium text-slate-700">Toll / RFID</span>
+                            </button>
+
+                            <button onclick="showToast('Opened Parking')" class="flex flex-col items-center gap-1.5 p-1.5 rounded-xl bg-white border border-slate-100">
+                                <div class="w-9 h-9 rounded-xl bg-sky-50 flex items-center justify-center">
+                                    <i data-lucide="circle-parking" class="w-4 h-4 text-sky-600"></i>
+                                </div>
+                                <span class="text-[10px] font-medium text-slate-700">Parking</span>
+                            </button>
+
+                            <button onclick="showToast('Opened Prepaid Top-Up')" class="flex flex-col items-center gap-1.5 p-1.5 rounded-xl bg-white border border-slate-100">
+                                <div class="w-9 h-9 rounded-xl bg-emerald-50 flex items-center justify-center">
+                                    <i data-lucide="smartphone" class="w-4 h-4 text-emerald-600"></i>
+                                </div>
+                                <span class="text-[10px] font-medium text-slate-700">Prepaid</span>
+                            </button>
+
+                            <button onclick="showToast('Opened TnG Card')" class="flex flex-col items-center gap-1.5 p-1.5 rounded-xl bg-white border border-slate-100">
+                                <div class="w-9 h-9 rounded-xl bg-indigo-50 flex items-center justify-center">
+                                    <i data-lucide="nfc" class="w-4 h-4 text-indigo-600"></i>
+                                </div>
+                                <span class="text-[10px] font-medium text-slate-700">TnG Card</span>
+                            </button>
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- ==================== TAB 2: TRANSFER SCREEN ==================== -->
+                <section id="tab-transfer" class="view-panel hidden">
+                    <div class="tng-gradient-header text-white px-5 pt-4 pb-6">
+                        <div class="flex items-center justify-between text-xs font-bold mb-4">
+                            <span>9:41</span>
+                            <span>Transfer</span>
+                            <span class="w-6"></span>
+                        </div>
+                        <h1 class="text-lg font-extrabold">DuitNow &amp; eWallet Transfer</h1>
+                        <p class="text-xs text-white/80 mt-0.5">Send money via mobile number, QR, or bank account</p>
+                    </div>
+
+                    <div class="p-4 space-y-3">
+                        <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-100 space-y-3">
+                            <label class="text-xs font-bold text-slate-700 block">Recipient Mobile / DuitNow ID</label>
+                            <input type="text" value="+60 12-345 6789 (Aiman)" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-800">
+                            <label class="text-xs font-bold text-slate-700 block">Amount (RM)</label>
+                            <input type="number" id="trfAmount" value="15.00" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 text-base font-extrabold text-slate-900">
+                            <button onclick="simulateTransfer()" class="w-full py-3 rounded-full bg-blue-600 text-white text-xs font-extrabold hover:bg-blue-700 transition">
+                                Transfer Now
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB 3: SCAN QR VIEWFINDER ==================== -->
+                <section id="tab-scan" class="view-panel hidden bg-slate-950 text-white min-h-[760px] flex flex-col justify-between p-5">
+                    <div class="flex items-center justify-between pt-2">
+                        <button onclick="switchTab('home')" class="p-2 rounded-full bg-white/10">
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        </button>
+                        <span class="text-sm font-extrabold">Scan DuitNow / TNG QR</span>
+                        <button onclick="showToast('Flashlight Toggled')" class="p-2 rounded-full bg-white/10">
+                            <i data-lucide="flashlight" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <div class="my-auto mx-auto text-center space-y-4">
+                        <div class="w-60 h-60 rounded-3xl border-2 border-sky-400 relative flex items-center justify-center mx-auto bg-white/5">
+                            <div class="w-52 h-0.5 bg-sky-400 animate-bounce"></div>
+                        </div>
+                        <p class="text-xs text-slate-300">Notice how "Pay" is hidden inside this Scan screen<br>instead of having a dedicated button on Home.</p>
+                    </div>
+
+                    <button onclick="showToast('Displaying Merchant Pay Barcode')" class="w-full py-3.5 rounded-full bg-blue-600 text-white text-xs font-extrabold">
+                        Tap to Show My Pay Code
+                    </button>
+                </section>
+
+                <!-- ==================== TAB 4: ACTIVITY HISTORY ==================== -->
+                <section id="tab-activity" class="view-panel hidden">
+                    <div class="tng-gradient-header text-white px-5 pt-4 pb-6">
+                        <div class="flex items-center justify-between text-xs font-bold mb-3">
+                            <span>9:41</span>
+                            <span>Transaction History</span>
+                            <span class="w-6"></span>
+                        </div>
+                        <h1 class="text-lg font-extrabold">Activity</h1>
+                    </div>
+
+                    <div class="p-4 space-y-2.5">
+                        <div class="bg-white rounded-2xl p-3.5 border border-slate-100 flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-bold text-slate-800">DuitNow QR — Campus Cafe</p>
+                                <p class="text-[11px] text-slate-400">Today, 12:15 PM</p>
+                            </div>
+                            <span class="text-xs font-extrabold text-slate-900">- RM 9.50</span>
+                        </div>
+                        <div class="bg-white rounded-2xl p-3.5 border border-slate-100 flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-bold text-slate-800">LDP Highway Toll (RFID)</p>
+                                <p class="text-[11px] text-slate-400">Yesterday, 6:40 PM</p>
+                            </div>
+                            <span class="text-xs font-extrabold text-slate-900">- RM 2.10</span>
+                        </div>
+                        <div class="bg-white rounded-2xl p-3.5 border border-slate-100 flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-bold text-slate-800">eWallet Reload (FPX)</p>
+                                <p class="text-[11px] text-slate-400">29 Nov, 9:00 AM</p>
+                            </div>
+                            <span class="text-xs font-extrabold text-blue-600">+ RM 100.00</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB 5: PROFILE (NO ACCESSIBILITY OPTIONS) ==================== -->
+                <section id="tab-profile" class="view-panel hidden">
+                    <div class="tng-gradient-header text-white px-5 pt-4 pb-6">
+                        <div class="flex items-center justify-between text-xs font-bold mb-3">
+                            <span>9:41</span>
+                            <span>Profile</span>
+                            <span class="w-6"></span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center font-extrabold text-base">AL</div>
+                            <div>
+                                <h1 class="text-base font-extrabold">Alex Lim</h1>
+                                <p class="text-xs text-white/80">Premium Tier • Verified</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 space-y-3">
+                        <div class="bg-white rounded-2xl p-4 border border-slate-100 divide-y divide-slate-100 text-xs font-semibold text-slate-700">
+                            <div class="py-2.5 flex items-center justify-between">
+                                <span>My Rewards &amp; Vouchers</span>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                            </div>
+                            <div class="py-2.5 flex items-center justify-between">
+                                <span>Bank Cards &amp; Auto-Reload</span>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                            </div>
+                            <div class="py-2.5 flex items-center justify-between">
+                                <span>Security &amp; PIN Settings</span>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                            </div>
+                        </div>
+
+                        <!-- HCI Audit Note inside Profile -->
+                        <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
+                            <strong>HCI Finding:</strong> Current settings lack font-size scaling, high-contrast Black &amp; White theme, or Senior simplified mode.
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- ==================== FIXED BOTTOM NAVIGATION BAR (5 TABS) ==================== -->
+            <nav class="absolute bottom-0 left-0 right-0 bg-white border-t border-slate-200/80 px-2 pt-1.5 pb-4 flex items-center justify-around z-30">
+                <button onclick="switchTab('home')" id="nav-home" class="nav-tab flex flex-col items-center gap-0.5 text-blue-600 w-14">
+                    <i data-lucide="home" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-bold">Home</span>
+                </button>
+
+                <button onclick="switchTab('transfer')" id="nav-transfer" class="nav-tab flex flex-col items-center gap-0.5 text-slate-500 w-14">
+                    <i data-lucide="send" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-semibold">Transfer</span>
+                </button>
+
+                <!-- Center Elevated Circular Gradient Scan Button -->
+                <button onclick="switchTab('scan')" id="nav-scan" aria-label="Scan QR" class="tng-scan-orb -mt-6 w-14 h-14 rounded-full text-white flex items-center justify-center border-4 border-white active:scale-95 transition">
+                    <i data-lucide="scan" class="w-6 h-6"></i>
+                </button>
+
+                <button onclick="switchTab('activity')" id="nav-activity" class="nav-tab flex flex-col items-center gap-0.5 text-slate-500 w-14">
+                    <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-semibold">Activity</span>
+                </button>
+
+                <button onclick="switchTab('profile')" id="nav-profile" class="nav-tab flex flex-col items-center gap-0.5 text-slate-500 w-14">
+                    <i data-lucide="user-circle" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-semibold">Profile</span>
+                </button>
+            </nav>
+
+            <!-- ==================== SIMULATED ADD MONEY MODAL ==================== -->
+            <div id="topupModal" class="hidden absolute inset-0 z-40 bg-black/50 backdrop-blur-xs flex items-end">
+                <div class="bg-white w-full rounded-t-3xl p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-extrabold text-sm text-slate-900">Add Money to eWallet</h3>
+                        <button onclick="closeTopupModal()" class="p-1.5 rounded-full bg-slate-100">
+                            <i data-lucide="x" class="w-4 h-4 text-slate-600"></i>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="addMoney(20)" class="py-2.5 rounded-xl bg-slate-100 hover:bg-blue-50 font-extrabold text-xs text-slate-800">+ RM 20</button>
+                        <button onclick="addMoney(50)" class="py-2.5 rounded-xl bg-slate-100 hover:bg-blue-50 font-extrabold text-xs text-slate-800">+ RM 50</button>
+                        <button onclick="addMoney(100)" class="py-2.5 rounded-xl bg-blue-600 text-white font-extrabold text-xs">+ RM 100</button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // State
+        let currentAsset = 248.50;
+        let isHidden = true; // Starts masked as "****" matching the screenshot
+        let currentSlide = 0;
+        const totalSlides = 4;
+        let carouselInterval = null;
+
+        window.onload = function () {
+            lucide.createIcons();
+            startCarouselAutoplay();
+        };
+
+        // Toggle Balance Mask ("****" vs "248.50")
+        function toggleAssetVisibility() {
+            isHidden = !isHidden;
+            const valEl = document.getElementById('assetValue');
+            const eyeEl = document.getElementById('assetEyeIcon');
+
+            if (isHidden) {
+                valEl.textContent = '****';
+                valEl.classList.add('tracking-widest');
+                eyeEl.setAttribute('data-lucide', 'eye-off');
+            } else {
+                valEl.textContent = currentAsset.toFixed(2);
+                valEl.classList.remove('tracking-widest');
+                eyeEl.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        }
+
+        // Top-up Modal Controls
+        function openTopupModal() {
+            document.getElementById('topupModal').classList.remove('hidden');
+        }
+        function closeTopupModal() {
+            document.getElementById('topupModal').classList.add('hidden');
+        }
+        function addMoney(amount) {
+            currentAsset += amount;
+            if (!isHidden) {
+                document.getElementById('assetValue').textContent = currentAsset.toFixed(2);
+            }
+            closeTopupModal();
+            showToast(`Added RM ${amount.toFixed(2)} (Tap eye icon to reveal)`);
+        }
+
+        // BUDI95 Fuel Check
+        function checkFuelBalance() {
+            const label = document.getElementById('fuelStatusText');
+            label.textContent = 'Eligible: 200L RON95 left';
+            label.classList.add('text-blue-700', 'font-bold');
+            showToast('BUDI95 Quota: 200L remaining this month');
+        }
+
+        // Ad Carousel Logic
+        function goToSlide(index) {
+            currentSlide = (index + totalSlides) % totalSlides;
+            const track = document.getElementById('adCarouselTrack');
+            // 318px card width + 10px gap = 328px step
+            track.style.transform = `translateX(-${currentSlide * 328}px)`;
+
+            document.querySelectorAll('.ad-dot').forEach((dot, i) => {
+                if (i === currentSlide) {
+                    dot.classList.remove('w-1.5', 'bg-slate-300');
+                    dot.classList.add('w-4', 'bg-blue-600');
+                } else {
+                    dot.classList.remove('w-4', 'bg-blue-600');
+                    dot.classList.add('w-1.5', 'bg-slate-300');
+                }
+            });
+        }
+
+        function startCarouselAutoplay() {
+            clearInterval(carouselInterval);
+            carouselInterval = setInterval(() => {
+                goToSlide(currentSlide + 1);
+            }, 4000);
+        }
+
+        // Bottom Navigation Switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.view-panel').forEach(panel => panel.classList.add('hidden'));
+            document.getElementById('tab-' + tabName).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.remove('text-blue-600');
+                btn.classList.add('text-slate-500');
+            });
+            const activeNav = document.getElementById('nav-' + tabName);
+            if (activeNav) {
+                activeNav.classList.remove('text-slate-500');
+                activeNav.classList.add('text-blue-600');
+            }
+            document.getElementById('appScroll').scrollTop = 0;
+        }
+
+        // Simulated Transfer
+        function simulateTransfer() {
+            const amt = parseFloat(document.getElementById('trfAmount').value) || 0;
+            if (amt > 0 && amt <= currentAsset) {
+                currentAsset -= amt;
+                if (!isHidden) {
+                    document.getElementById('assetValue').textContent = currentAsset.toFixed(2);
+                }
+                switchTab('home');
+                showToast(`Transferred RM ${amt.toFixed(2)} to Aiman`);
+            } else {
+                showToast('Invalid amount or insufficient asset');
+            }
+        }
+
+        // Search Bar Feedback
+        function handleSearch(query) {
+            if (query.trim().length > 2) {
+                showToast(`Searching "${query}" across 40+ services...`);
+            }
+        }
+
+        // Toggle HCI Audit Overlay Pins on Phone
+        function toggleAuditOverlay(enabled) {
+            const frame = document.getElementById('phoneFrame');
+            if (enabled) {
+                frame.classList.add('hci-audit-active');
+                showToast('HCI Pain-Point Pins enabled on screen');
+            } else {
+                frame.classList.remove('hci-audit-active');
+            }
+        }
+
+        function resetDemo() {
+            isHidden = true;
+            currentAsset = 248.50;
+            document.getElementById('assetValue').textContent = '****';
+            document.getElementById('assetValue').classList.add('tracking-widest');
+            document.getElementById('fuelStatusText').textContent = 'Tap to view your fuel balance';
+            document.getElementById('fuelStatusText').classList.remove('text-blue-700', 'font-bold');
+            goToSlide(0);
+            switchTab('home');
+            showToast('Baseline UI reset');
+        }
+
+        // Toast Helper
+        let toastTimer;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            document.getElementById('toastText').textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+        }
+    </script>
+</body>
+</html>

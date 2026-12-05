@@ -1,0 +1,286 @@
+
+:root {
+    --font-scale: 1;
+    --bg-app: #f4f6f9;
+    --bg-surface: #ffffff;
+    --bg-surface-alt: #eef2f7;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --brand-primary: #005eb8;
+    --brand-secondary: #004488;
+    --brand-accent: #e0effc;
+    --brand-text-on-primary: #ffffff;
+    --border-color: #e2e8f0;
+    --shadow-card: 0 4px 16px rgba(0, 45, 95, 0.06);
+
+    --green: #00bc7d;
+}
+
+/* Dark Theme */
+[data-theme="dark"] {
+    --bg-app: #0b1120;
+    --bg-surface: #162032;
+    --bg-surface-alt: #1e293b;
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --brand-primary: #38bdf8;
+    --brand-secondary: #0284c7;
+    --brand-accent: #1e3a5f;
+    --brand-text-on-primary: #0f172a;
+    --border-color: #334155;
+    --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+/* High-Contrast Monochrome (Black & White) Theme */
+[data-theme="monochrome"] {
+    --bg-app: #ffffff;
+    --bg-surface: #ffffff;
+    --bg-surface-alt: #f0f0f0;
+    --text-primary: #000000;
+    --text-secondary: #000000;
+    --text-muted: #1a1a1a;
+    --brand-primary: #000000;
+    --brand-secondary: #000000;
+    --brand-accent: #e5e5e5;
+    --brand-text-on-primary: #ffffff;
+    --border-color: #000000;
+    --shadow-card: none;
+}
+
+
+
+
+
+
+
+
+
+
+
+[data-theme="monochrome"] .sr-active-focus {
+    outline: 3px dashed #000000 !important;
+}
+
+
+[data-theme="monochrome"] .accent-badge {
+    background-color: #ffffff;
+    color: #000000;
+    border: 1.5px solid #000000;
+}
+
+[data-theme="monochrome"] .btn-primary {
+    background-color: #000000;
+    color: #ffffff;
+    border: 2px solid #000000;
+}
+
+[data-theme="monochrome"] .surface-card {
+    border-width: 2px;
+}
+
+[data-theme="monochrome"] .brand-header {
+    background: #000000;
+    color: #ffffff;
+    border-bottom: 2px solid #000000;
+}
+
+
+/* In style.css: Keep High-Contrast Monochrome strictly black & white */
+[data-theme="monochrome"] .bg-emerald-500\/15,
+[data-theme="monochrome"] .bg-rose-500\/15 {
+    background-color: #ffffff !important;
+    border: 1.5px solid #000000 !important;
+}
+
+[data-theme="monochrome"] .text-emerald-600,
+[data-theme="monochrome"] .text-rose-500 {
+    color: #000000 !important;
+}
+
+
+
+* {
+    box-sizing: border-box;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background-color: #e2e8f0;
+    background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+    background-size: 20px 20px;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+/* Mobile Frame Styling */
+.phone-frame {
+    width: 100%;
+    max-width: 390px;
+    height: 844px;
+    max-height: 92vh;
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    border-radius: 44px;
+    box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.35), 0 0 0 10px #1e293b;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Dynamic Font Scaling inside phone */
+/* Hide by default */
+.app-content {
+    font-size: calc(14px * var(--font-scale));
+    flex: 1;
+    overflow-y: auto;  
+    overflow-x: hidden;
+    padding-bottom: 92px;
+    scroll-behavior: smooth;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.app-content::-webkit-scrollbar {
+    width: 4px;
+}
+.app-content::-webkit-scrollbar-thumb {
+    background: transparent;
+    border-radius: 99px;
+}
+
+/* Show subtly when hovering over the phone */
+.app-content:hover::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.35);
+}
+
+
+/* Theme utility classes */
+.surface-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-card);
+    transition: all 0.2s ease;
+}
+
+.surface-alt {
+    background-color: var(--bg-surface-alt);
+    border: 1px solid var(--border-color);
+}
+
+.brand-header {
+    background: linear-gradient(90deg, var(--brand-primary) 0%, var(--brand-secondary) 100%);
+    color: var(--brand-text-on-primary);
+}
+
+
+.btn-primary {
+    background-color: var(--brand-primary);
+    color: var(--brand-text-on-primary);
+    transition: transform 0.12s ease, opacity 0.2s ease;
+}
+.btn-primary:active {
+    transform: scale(0.96);
+}
+
+.accent-badge {
+    background-color: var(--brand-accent);
+    color: var(--brand-primary);
+}
+
+/* Senior Mode Adjustments */
+.senior-mode .core-action-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 0.85rem !important;
+}
+.senior-mode .core-action-btn {
+    padding: 1.1rem 0.75rem !important;
+    flex-direction: row !important;
+    justify-content: flex-start !important;
+    gap: 0.75rem !important;
+}
+.senior-mode .shortcut-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+}
+
+/* Screen Reader Highlight */
+.sr-active-focus {
+    outline: 3px dashed #f59e0b !important;
+    outline-offset: 2px;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.view-section {
+    animation: fadeIn 0.22s ease-out;
+}
+
+/* Extracted from markup-specific inline styles */
+.text-brand-primary { color: var(--brand-primary); }
+.text-muted { color: var(--text-muted); }
+.border-theme { border-color: var(--border-color); }
+.toast-icon { color: var(--brand-primary); }
+.positive-amount { color: var(--brand-primary); }
+.nav-active { color: var(--brand-primary); }
+.nav-inactive { color: var(--text-muted); }
+.nav-home-active { color: var(--brand-primary); }
+.theme-selector-selected {
+    border-color: var(--brand-primary);
+    background-color: var(--brand-accent);
+}
+.theme-selector-unselected {
+    border-color: var(--border-color);
+    background-color: transparent;
+}
+.voucher-claimed {
+    opacity: 0.65;
+}
+.chart-bar { background-color: var(--brand-primary); }
+.chart-bar-55 { height: 55%; }
+.chart-bar-70 { height: 70%; }
+.chart-bar-60 { height: 60%; }
+.chart-bar-85 { height: 85%; }
+.chart-bar-68 { height: 68%; }
+
+
+.no-scrollbar {
+    -ms-overflow-style: none; 
+    scrollbar-width: none;  
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none; 
+}
+
+    
+/* Smooth Accordion Drawer Animation */
+.accordion-drawer {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+                opacity 0.22s ease,
+                margin-top 0.28s ease;
+}
+
+.accordion-drawer.is-open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    margin-top: 1rem; 
+}
+
+.accordion-inner {
+    overflow: hidden;
+}
+

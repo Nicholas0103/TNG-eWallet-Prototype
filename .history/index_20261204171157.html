@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Touch 'n Go eWallet</title>
+    <!--* Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!--* Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!--*<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&family=Dongle&display=swap" rel="stylesheet">-->
+    <!--* Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!--* Desktop Presentation Wrapper -->
+    <div class="max-w-6xl w-full flex flex-col lg:flex-row items-center justify-center gap-24">
+        
+        <!--* The box at the left side -->
+        <aside class="hidden lg:flex flex-col max-w-sm bg-white/90 backdrop-blur p-6 rounded-3xl shadow-lg border border-slate-200 text-slate-800 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold w-fit">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                BIBWB1113 - Human Computer Interaction
+            </div>
+            <h1 class="text-xl font-extrabold tracking-tight text-slate-900">Touch 'n Go eWallet Prototype</h1>
+            <p class="text-xs text-slate-600 leading-relaxed">
+                This interactive prototype addresses key usability issues identified in our user acceptance survey:
+            </p>
+            <ul class="space-y-2.5 text-xs text-slate-700">
+                <li class="flex items-start gap-2">
+                    <span class="p-1 rounded-md bg-blue-100 text-blue-700 mt-0.5"><i data-lucide="layout" class="w-3.5 h-3.5"></i></span>
+                    <span><strong>Minimalist Home:</strong> Highlights Balance, Scan, Pay, Transfer & Reload with zero pop-ups or banner ads.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <span class="p-1 rounded-md bg-blue-100 text-blue-700 mt-0.5"><i data-lucide="sliders" class="w-3.5 h-3.5"></i></span>
+                    <span><strong>Customizable Shortcuts:</strong> Users can toggle and reorder secondary features live.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <span class="p-1 rounded-md bg-blue-100 text-blue-700 mt-0.5"><i data-lucide="gift" class="w-3.5 h-3.5"></i></span>
+                    <span><strong>Dedicated Promos Tab:</strong> Relocates Evian/AIA ads and GOrewards out of the main screen.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <span class="p-1 rounded-md bg-blue-100 text-blue-700 mt-0.5"><i data-lucide="eye" class="w-3.5 h-3.5"></i></span>
+                    <span><strong>Inclusive Accessibility:</strong> Live font scaling, High-Contrast Black & White theme, Senior Mode & Screen Reader assist.</span>
+                </li>
+            </ul>
+            <div class="pt-2 border-t border-slate-200 flex flex-wrap gap-2">
+                <button data-theme-action="light" class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition">Light Blue</button>
+                <button data-theme-action="dark" class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-800 text-white hover:bg-slate-900 transition">Dark Mode</button>
+                <button data-theme-action="monochrome" class="px-3 py-1.5 text-xs font-semibold rounded-xl border-2 border-black bg-white text-black hover:bg-neutral-100 transition">B&W Contrast</button>
+            </div>
+        </aside>
+
+        <!--* Main Mobile App Prototype Container -->
+        <main id="phoneFrame" class="phone-frame" data-theme="light">
+            
+            <!--* Mobile Status Bar -->
+            <div class="brand-header relative px-6 pt-3 pb-1 flex items-center justify-between text-xs font-semibold select-none shrink-0">
+                <span>9:41</span>
+                
+                <!--* Center Island -->
+                <div class="w-24 h-5 bg-black rounded-full absolute left-1/2 -translate-x-1/2"></div>
+                
+                <div class="flex items-center gap-1.5">
+                    <i data-lucide="signal" class="w-3.5 h-3.5"></i>
+                    <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+                    <i data-lucide="battery-full" class="w-4 h-4"></i>
+                </div>
+            </div>
+
+            <!--* Simulated Screen Reader Live Banner (Hidden unless Screen Reader is ON) -->
+            <div id="srBanner" class="hidden bg-amber-400 text-black px-4 py-2 text-xs font-bold flex items-center justify-between gap-2 border-b-2 border-black shrink-0">
+                <div class="flex items-center gap-2 truncate">
+                    <i data-lucide="volume-2" class="w-4 h-4 shrink-0 animate-pulse"></i>
+                    <span id="srText" class="truncate">Screen Reader Active: Tap any item to hear label</span>
+                </div>
+                <button id="screenReaderOff" class="underline text-[11px] shrink-0">Off</button>
+            </div>
+
+            <!--* Toast Notification Banner -->
+            <div id="toastNotification" class="hidden absolute top-14 left-4 right-4 z-50 surface-card px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs font-semibold">
+                <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0 toast-icon"></i>
+                <span id="toastMessage">Action completed</span>
+            </div>
+
+            <!--* ==================== SCROLLABLE APP BODY ==================== -->
+            <div id="appContent" class="app-content">
+
+                <!--* PAGE 1: MINIMALIST HOME SCREEN -->
+                <section id="view-home" class="view-section">
+
+                    <!--* Clean Unified Header -->
+                    <div class="brand-header px-5 pt-2 pb-14">
+                        <div class="flex items-center justify-between pt-1 mb-4">
+                            <div class="flex items-center gap-2">
+                                <span class="font-extrabold tracking-tight text-base">Touch 'n Go</span>
+                                <span class="text-[14px] font-medium px-2 py-0.5 rounded-full bg-white/15">eWallet</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+
+                                <!--* Quick Accessibility Trigger -->
+                                <button data-action="open-profile"
+                                        aria-label="Accessibility Settings: Adjust font size, monochrome theme, or voice assist"
+                                        class="p-2 rounded-full bg-white/15 hover:bg-white/25 transition flex items-center gap-1 text-xs font-semibold">
+                                    <i data-lucide="accessibility" class="w-4 h-4"></i>
+                                    <!--<span class="text-[11px]">A11y</span>-->
+                                </button>
+                                
+                                <!--* Quick Search Modal Trigger -->
+                                <button data-action="open-modal" data-modal="modal-search" data-announcement="Search features"
+                                        aria-label="Search features"
+                                        class="p-2 rounded-full bg-white/15 hover:bg-white/25 transition">
+                                    <i data-lucide="search" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!--* Balance Card -->
+                        <div class="flex items-end justify-between pb-1">
+                            <div>
+                                <div class="flex items-center gap-2 opacity-90 text-xs font-medium mb-1">
+                                    <span>Total Asset</span>
+                                    <button id="toggleBalanceButton" aria-label="Toggle balance visibility" class="p-1 rounded hover:bg-white/10">
+                                        <i id="eyeIcon" data-lucide="eye" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </div>
+                                <div id="balanceDisplay" class="text-3xl font-extrabold tracking-tight">RM 482.50</div>
+                            </div>
+                            <button data-action="open-modal" data-modal="modal-reload" data-announcement="Add Money to eWallet"
+                                    aria-label="Add Money"
+                                    class="bg-white text-slate-900 font-bold text-xs px-4 py-2.5 rounded-full shadow-sm hover:opacity-95 active:scale-95 transition flex items-center gap-1.5">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                                <span>Reload</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!--* Main Body Container -->
+                    <div class="px-5 -mt-9 pt-5 rounded-t-[40px] space-y-5 relative z-10" style="background-color: var(--bg-app);">
+
+                        <!--* 4 CORE ACTIONS ONLY (Minimalist Focus) -->
+                        <div class="surface-card rounded-[32px] p-4">
+                            <div class="flex items-center justify-between mb-3 pl-2 ">
+                                <span class="text-xs font-bold uppercase tracking-wider text-muted">Core Actions</span>
+                                <span id="seniorBadge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full accent-badge">Senior Layout</span>
+                            </div>
+
+                            <div class="core-action-grid grid grid-cols-3 gap-2">
+
+                                <!--<button data-action="open-modal" data-modal="modal-scan" data-announcement="Scan QR Code"
+                                        aria-label="Scan QR Code"
+                                        class="core-action-btn flex flex-col items-center justify-center p-2.5 rounded-2xl surface-alt hover:opacity-90 active:scale-95 transition">
+                                    <div class="w-10 h-10 rounded-2xl btn-primary flex items-center justify-center mb-1.5 shrink-0">
+                                        <i data-lucide="scan-line" class="w-5 h-5"></i>
+                                    </div>
+                                    <span class="text-xs font-bold">Receive</span>
+                                </button>-->
+
+                                <!--<button data-action="open-view" data-view="receive" data-announcement="Receive Money via DuitNow QR"
+                                        aria-label="Receive Money"
+                                        class="core-action-btn flex flex-col items-center justify-center p-2.5 rounded-2xl surface-alt hover:opacity-90 active:scale-95 transition">
+                                    <div class="w-10 h-10 rounded-2xl btn-primary flex items-center justify-center mb-1.5 shrink-0">
+                                        <i data-lucide="arrow-down-left" class="w-5 h-5"></i>
+                                    </div>
+                                    <span class="text-xs font-bold">Receive</span>
+                                </button>-->
+
+                                <!--<button data-action="open-view" data-view="receive" data-announcement="Receive Money via DuitNow QR"
+                                        aria-label="Receive Money"
+                                        class="core-action-btn flex flex-col items-center justify-center p-2.5 rounded-2xl surface-alt hover:opacity-90 active:scale-95 transition">
+                                    <div class="w-10 h-10 rounded-2xl btn-primary flex items-center justify-center mb-1.5 shrink-0">
+                                        <i data-lucide="arrow-down-left" class="w-5 h-5"></i>
+                                    </div>
+                                    <span class="text-xs font-bold">Receive</span>
+                                </button>-->
+
+                                <!-- Scan Button -->
+                                <button onclick="openQrHub('scan')" data-announcement="Open QR Hub on Scan tab"
+                                        aria-label="Scan QR Code"
+                                        class="core-action-btn flex flex-col items-center justify-center p-2.5 rounded-2xl surface-alt hover:opacity-90 active:scale-95 transition">
+                                    <div class="w-10 h-10 rounded-2xl btn-primary flex items-center justify-center mb-1.5 shrink-0">
+                                        <i data-lucide="scan-line" class="w-5 h-5"></i>
+                                    </div>
+                                    <span class="text-xs font-bold">Scan</span>
+                                </button>
+
+                                <!-- Pay Button -->
+                                <button onclick="openQrHub('pay')" data-announcement="Open QR Hub on Pay tab"
+                                        aria-label="Show Payment QR"
+                                        class="core-action-btn flex flex-col items-center justify-center p-2.5 rounded-2xl surface-alt hover:opacity-90 active:scale-95 transition">
+                                    <div class="w-10 h-10 rounded-2xl btn-primary flex items-center justify-center mb-1.5 shrink-0">
+                                        <i data-lucide="qr-code" class="w-5 h-5"></i>
+                                    </div>
+                                    <span class="text-xs font-bold">Pay</span>
+                                </button>
+
+
+                                <!--<button data-action="open-modal" data-modal="modal-transfer" data-announcement="Transfer Money to Contact or DuitNow"
+                                        aria-label="Transfer Money"
+                                        class="core-action-btn flex flex-col items-center justify-center p-2.5 rounded-2xl surface-alt hover:opacity-90 active:scale-95 transition">
+                                    <div class="w-10 h-10 rounded-2xl btn-primary flex items-center justify-center mb-1.5 shrink-0">
+                                        <i data-lucide="send" class="w-5 h-5"></i>
+                                    </div>
+                                    <span class="text-xs font-bold">Transfer</span>
+                                </button>-->
+
+                                <button data-action="open-view" data-view="transfer" data-announcement="Open Transfer Money page"
+                                        aria-label="Transfer Money"
+                                        class="core-action-btn flex flex-col items-center justify-center p-2.5 rounded-2xl surface-alt hover:opacity-90 active:scale-95 transition">
+                                    <div class="w-10 h-10 rounded-2xl btn-primary flex items-center justify-center mb-1.5 shrink-0">
+                                        <i data-lucide="send" class="w-5 h-5"></i>
+                                    </div>
+                                    <span class="text-xs font-bold">Transfer</span>
+                                </button>
+
+
+                                <!--<button data-action="open-modal" data-modal="modal-reload" data-announcement="Reload eWallet or Touch n Go Card"
+                                        aria-label="Reload Wallet or Card"
+                                        class="core-action-btn flex flex-col items-center justify-center p-2.5 rounded-2xl surface-alt hover:opacity-90 active:scale-95 transition">
+                                    <div class="w-10 h-10 rounded-2xl btn-primary flex items-center justify-center mb-1.5 shrink-0">
+                                        <i data-lucide="wallet" class="w-5 h-5"></i>
+                                    </div>
+                                    <span class="text-xs font-bold">Reload</span>
+                                </button>-->
+
+                            </div>
+                        </div>
+                        
+                        <!--* Shortcut Folders -->
+                        <div class="brand-header rounded-[32px] p-4 space-y-3 shadow-sm">
+                            <div class="flex items-center justify-between gap-2 px-1 pt-1 pb-1.5">
+                                <div>
+                                    <h3 class="font-extrabold text-base leading-tight">My Shortcut</h3>
+                                    <p class="text-xs opacity-85">Tailored to your daily routine</p>
+                                </div>
+
+                                <button onclick="openShortcutModal()"
+                                        class="px-3.5 py-2 rounded-full bg-white/90 text-[--brand-secondary] text-xs font-bold flex items-center gap-1 shadow-xs hover:bg-white active:scale-95 transition shrink-0">
+                                    <span>New Shortcut</span>
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+
+                            <!--* Accordion Folder Cards Rendered Here -->
+                            <div id="routineGroupsContainer" class="space-y-2.5"></div>
+                        </div>  
+
+                        <!--* RECENT ACTIVITY PREVIEW -->
+                        <!--<div class="surface-card rounded-3xl p-4">
+                            <div class="flex items-center justify-between mb-3">
+                                <h2 class="font-bold text-sm">Recent Activity</h2>
+                                <button data-action="open-view" data-view="activity" data-announcement="View full transaction history"
+                                        aria-label="See all transactions"
+                                        class="text-xs font-bold flex items-center gap-0.5 text-brand-primary">
+                                    <span>See All</span>
+                                    <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                            <div class="divide-y border-theme">
+                                <div data-announcement="Paid RM 12.50 at Nasi Lemak Corner via DuitNow QR" class="screen-reader-item py-2.5 flex items-center justify-between cursor-pointer">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-9 h-9 rounded-xl accent-badge flex items-center justify-center shrink-0">
+                                            <i data-lucide="utensils" class="w-4 h-4"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-xs font-bold">Nasi Lemak Corner</p>
+                                            <p class="text-[11px] text-muted">Today, 12:30 PM • DuitNow QR</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-xs font-extrabold">- RM 12.50</span>
+                                </div>
+
+                                <div data-announcement="Paid RM 3.40 for LDP Highway RFID Toll" class="screen-reader-item py-2.5 flex items-center justify-between cursor-pointer">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-9 h-9 rounded-xl accent-badge flex items-center justify-center shrink-0">
+                                            <i data-lucide="car" class="w-4 h-4"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-xs font-bold">LDP Highway Toll (RFID)</p>
+                                            <p class="text-[11px] text-muted">Yesterday, 6:15 PM • Toll</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-xs font-extrabold">- RM 3.40</span>
+                                </div>
+                            </div>
+                        </div>-->
+
+                        <!--* Subtle Link to Dedicated Promos Tab (Zero Banner Clutter) -->
+                        <button data-action="open-view" data-view="rewards" data-announcement="Go to dedicated Rewards and Promotions tab"
+                                aria-label="View Rewards and Promotions in dedicated tab"
+                                class="w-full accent-badge rounded-2xl p-3.5 flex items-center justify-between text-left hover:opacity-90 transition">
+                        
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-xl accent-badge flex items-center justify-center shrink-0">
+                                    <i data-lucide="gift" class="w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-bold">Looking for Vouchers & GOrewards?</p>
+                                    <p class="text-[11px] text-muted">All promos are organized in the Rewards tab</p>
+                                </div>
+                            </div>
+                            <i data-lucide="arrow-right" class="w-4 h-4 shrink-0 text-brand-primary"></i>
+                        </button>
+                    </div>
+                </section>
+
+                <!--* PAGE 2: TRANSACTION ACTIVITY & SPENDING CHART -->
+                <section id="view-activity" class="view-section hidden">
+                    <!-- 1. Blue Top Header (pb-12 gives enough blue room for the 32px curve) -->
+                    <div class="brand-header px-5 pt-7 pb-14">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h2 class="text-lg font-extrabold tracking-tight pb-1">Activity & Insights</h2>
+                                <p class="text-xs opacity-85">Clear breakdown of your eWallet spending</p>
+                            </div>
+                            <span class="text-xs font-bold px-3 py-1 rounded-full bg-white/15">
+                                Nov 2026
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- 2. Curved App Sheet (-mt-8 matches rounded-t-[32px] cleanly) -->
+                    <div class="px-5 -mt-8 pt-5 rounded-t-[32px] space-y-5 relative z-10 pb-6" style="background-color: var(--bg-app);">
+            
+                        <!-- Clean, Accessibility-Proof Activity Summary Card -->
+                        <div class="surface-card rounded-3xl p-4 space-y-4">
+                            
+                            <!-- 1. Single Clear Monthly Net Summary -->
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <p class="text-xs text-muted">November Net Balance</p>
+                                    <p class="text-2xl font-extrabold text-primary mt-0.5">+ RM 767.50</p>
+                                </div>
+                                <span class="badge-green text-[11px] font-bold px-3 py-1 rounded-full">
+                                    Earned this month
+                                </span>
+                            </div>
+
+                            <!-- 2. Two Sleek Rounded Pill Buttons (No numbers inside, chart closed by default) -->
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button type="button" id="actTab-expenses" onclick="toggleActivityChart('expenses')"
+                                        class="accent-badge py-2.5 px-4 rounded-xl surface-alt text-xs font-extrabold flex items-center justify-center gap-2 border-2 border-transparent transition-all active:scale-95">
+                                    <span class="w-2 h-2 rounded-full" style="background-color: var(--red);"></span>
+                                    <span>Expenses</span>
+                                    <i data-lucide="chevron-down" id="chev-expenses" class="w-3.5 h-3.5 text-muted transition-transform duration-300"></i>
+                                </button>
+
+                                <button type="button" id="actTab-income" onclick="toggleActivityChart('income')"
+                                        class="accent-badge py-2.5 px-4 rounded-xl surface-alt text-xs font-extrabold flex items-center justify-center gap-2 border-2 border-transparent transition-all active:scale-95">
+                                    <span class="w-2 h-2 rounded-full" style="background-color: var(--green);"></span>
+                                    <span>Income</span>
+                                    <i data-lucide="chevron-down" id="chev-income" class="w-3.5 h-3.5 text-muted transition-transform duration-300"></i>
+                                </button>
+                            </div>
+
+                            <!-- 3. Hidden-by-Default Chart Drawer (Contains BOTH Donut & Trend Charts!) -->
+                            <div id="activityChartDrawer" class="hidden pt-3 border-t border-theme space-y-4">
+                                
+                                <!-- Drawer Header + Categories / Trend Switcher -->
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <p id="activityChartTitle" class="text-xs font-extrabold">November Expenses</p>
+                                        <p id="chartTotalAmount" class="text-lg font-extrabold text-brand-primary">RM 482.50</p>
+                                    </div>
+
+                                    <div class="surface-alt p-1 rounded-full flex items-center text-[11px] font-bold">
+                                        <button type="button" id="chartTab-donut" onclick="switchAnalyticsChart('donut')"
+                                                class="px-3 py-1 rounded-full btn-primary transition border-0">
+                                            Categories
+                                        </button>
+                                        <button type="button" id="chartTab-trend" onclick="switchAnalyticsChart('trend')"
+                                                class="px-3 py-1 rounded-full text-muted transition border-0">
+                                            Trend
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- VIEW A: Vertical Stacked Donut Chart (100% Safe at 124% Font Size!) -->
+                                <div id="analyticsPanel-donut" class="flex flex-col items-center gap-4 pt-1">
+                                    <!-- Centered Donut Ring on Top -->
+                                    <div class="relative w-32 h-32 shrink-0 flex items-center justify-center">
+                                        <div id="spendingDonutRing" class="w-full h-full rounded-full"></div>
+                                        <div class="absolute inset-4 rounded-full flex flex-col items-center justify-center text-center pointer-events-none"
+                                            style="background-color: var(--bg-surface);">
+                                            <span id="donutCenterLabel" class="text-[10px] font-semibold text-muted">Food</span>
+                                            <span id="donutCenterValue" class="text-sm font-extrabold">42%</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Full-Width Legend Rows Below (Never wraps or truncates!) -->
+                                    <div id="spendingLegend" class="w-full space-y-2.5 pt-1"></div>
+                                </div>
+
+                                <!-- VIEW B: 6-Month Interactive Trend Spline Chart -->
+                                <div id="analyticsPanel-trend" class="hidden relative pt-1">
+                                    <div class="flex items-center justify-between mb-1 px-1">
+                                        <span id="trendChangeBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md accent-badge">+43% vs Oct</span>
+                                        <span id="trendSelectedMonthLabel" class="text-[11px] font-bold text-muted">Nov 2026</span>
+                                    </div>
+
+                                    <div class="relative mt-7">
+                                        <div id="trendFloatingTooltip"
+                                            class="absolute -top-4 -translate-x-1/2 pointer-events-none transition-all duration-300 z-10 px-2 py-0.5 rounded-md btn-primary text-[10px] font-extrabold shadow-sm whitespace-nowrap"
+                                            style="left: 93.3%;">
+                                            RM 482.50
+                                        </div>
+                                        <svg id="trendSplineSvg" viewBox="0 0 300 95" class="w-full h-24 overflow-visible"></svg>
+                                    </div>
+
+                                    <div id="trendMonthLabels" class="grid grid-cols-6 text-center pt-1.5 text-[10px] font-semibold text-muted"></div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- 3. Category Filter Pills (Scrollbar hidden cleanly) -->
+                        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                            <button data-filter-category="all" class="tx-filter-btn btn-primary px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0">All</button>
+                            <button data-filter-category="qr" class="tx-filter-btn surface-card px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0">DuitNow QR</button>
+                            <button data-filter-category="toll" class="tx-filter-btn surface-card px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0">Toll & Transit</button>
+                            <button data-filter-category="reload" class="tx-filter-btn surface-card px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0">Reloads</button>
+                        </div>
+
+                        <!--* Transaction List -->
+                        <div id="transactionList" class="surface-card rounded-3xl p-4 divide-y border-theme">
+                            <div class="tx-item py-3 flex items-center justify-between" data-cat="qr">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-2xl accent-badge flex items-center justify-center"><i data-lucide="utensils" class="w-4 h-4"></i></div>
+                                    <div>
+                                        <p class="text-xs font-bold">Nasi Lemak Corner</p>
+                                        <p class="text-[11px] text-muted">29 Nov • DuitNow QR</p>
+                                    </div>
+                                </div>
+                                <span class="text-xs font-extrabold">- RM 12.50</span>
+                            </div>
+
+                            <div class="tx-item py-3 flex items-center justify-between" data-cat="toll">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-2xl accent-badge flex items-center justify-center"><i data-lucide="car" class="w-4 h-4"></i></div>
+                                    <div>
+                                        <p class="text-xs font-bold">LDP Highway Toll (RFID)</p>
+                                        <p class="text-[11px] text-muted">28 Nov • PayDirect / RFID</p>
+                                    </div>
+                                </div>
+                                <span class="text-xs font-extrabold">- RM 3.40</span>
+                            </div>
+
+                            <div class="tx-item py-3 flex items-center justify-between" data-cat="reload">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-2xl accent-badge flex items-center justify-center"><i data-lucide="arrow-down-left" class="w-4 h-4"></i></div>
+                                    <div>
+                                        <p class="text-xs font-bold">DuitNow Instant Top-Up</p>
+                                        <p class="text-[11px] text-muted">27 Nov • Maybank2u</p>
+                                    </div>
+                                </div>
+                                <span class="text-xs font-extrabold positive-amount">+ RM 200.00</span>
+                            </div>
+
+                            <div class="tx-item py-3 flex items-center justify-between" data-cat="qr">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-2xl accent-badge flex items-center justify-center"><i data-lucide="shopping-bag" class="w-4 h-4"></i></div>
+                                    <div>
+                                        <p class="text-xs font-bold">99 Speedmart Kajang</p>
+                                        <p class="text-[11px] text-muted">26 Nov • DuitNow QR</p>
+                                    </div>
+                                </div>
+                                <span class="text-xs font-extrabold">- RM 28.90</span>
+                            </div>
+
+                            <div class="tx-item py-3 flex items-center justify-between" data-cat="toll">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-2xl accent-badge flex items-center justify-center"><i data-lucide="train-front" class="w-4 h-4"></i></div>
+                                    <div>
+                                        <p class="text-xs font-bold">MRT Kajang Line</p>
+                                        <p class="text-[11px] text-muted">25 Nov • Transit Pass</p>
+                                    </div>
+                                </div>
+                                <span class="text-xs font-extrabold">- RM 4.20</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!--* VIEW 3: DEDICATED REWARDS & PROMOTIONS TAB -->
+                <section id="view-rewards" class="view-section hidden px-5 pt-5 space-y-4">
+                    <div class="brand-header px-5 pt-3 pb-12">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h1 class="text-lg font-extrabold">Rewards & Promos</h1>
+                                <p class="text-xs text-muted">All partner deals moved here to keep Home clean</p>
+                            </div>
+                        </div>
+                    </div>      
+
+                    <!--* GOrewards Points Summary -->
+                    <div class="px-5 -mt-8 pt-5 rounded-t-[32px] space-y-5 relative z-10 pb-6" style="background-color: var(--bg-app);">
+
+                        <div class="brand-header rounded-3xl py-4 px-5 flex items-center justify-between">
+                            <div>
+                                <p class="text-xs opacity-90 font-medium pb-10">GOrewards Balance</p>
+                                <p class="text-2xl font-extrabold mt-0.5">1,450 pts</p>
+                                <p class="text-[11px] opacity-80 mt-1">Redeemable for toll & coffee vouchers</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center ">
+                                <i data-lucide="award" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+
+                        <!-- Interactive Daily Check-In & Stamp Card -->
+                        <div class="surface-card rounded-3xl p-4 space-y-3.5">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="text-s font-extrabold">Daily Check-In Streak</h4>
+                                    <p class="text-[11px] text-muted">Check in daily for bonus GOrewards</p>
+                                </div>
+                            </div>
+
+                            <!-- 7-Day Streak Pills -->
+                            <div class="grid grid-cols-7 gap-1.5 text-center">
+                                <div class="surface-alt rounded-xl py-1.5 flex flex-col items-center gap-1 opacity-40">
+                                    <span class="text-[9px] font-bold text-muted">Mon</span>
+                                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-primary"></i>
+                                </div>
+                                <div class="surface-alt rounded-xl py-1.5 flex flex-col items-center gap-1 opacity-40">
+                                    <span class="text-[9px] font-bold text-muted">Tue</span>
+                                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-primary"></i>
+                                </div>
+                                <div class="surface-alt rounded-xl py-1.5 flex flex-col items-center gap-1 opacity-40">
+                                    <span class="text-[9px] font-bold text-muted">Wed</span>
+                                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-primary"></i>
+                                </div>
+                                <!-- Active Today Pill -->
+                                <div id="todayStreakPill" class="rounded-xl py-1.5 flex flex-col items-center gap-1 accent-badge border border-blue-500/40">
+                                    <span class="text-[9px] font-extrabold">Thu</span>
+                                    <span class="text-[9px] font-black">+25</span>
+                                </div>
+                                <div class="surface-alt rounded-xl py-1.5 flex flex-col items-center gap-1">
+                                    <span class="text-[9px] font-bold text-muted">Fri</span>
+                                    <span class="text-[9px] font-bold text-muted">+30</span>
+                                </div>
+                                <div class="surface-alt rounded-xl py-1.5 flex flex-col items-center gap-1">
+                                    <span class="text-[9px] font-bold text-muted">Sat</span>
+                                    <span class="text-[9px] font-bold text-muted">+40</span>
+                                </div>
+                                <div class="surface-alt rounded-xl py-1.5 flex flex-col items-center gap-1">
+                                    <span class="text-[9px] font-bold text-muted">Sun</span>
+                                    <i data-lucide="gift" class="w-3.5 h-3.5  text-brand-primary"></i>
+                                </div>
+                            </div>
+
+                            <button type="button" id="dailyCheckInBtn" onclick="claimDailyPoints()"
+                                    class="btn-primary w-full py-2.5 rounded-full text-xs font-extrabold shadow-xs active:scale-95 transition">
+                                Claim +25 pts
+                            </button>
+
+                            <!-- Subtle Divider + Stamp Challenge -->
+                            <!--<div class="pt-2.5 border-t border-theme flex items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <p class="text-xs font-bold truncate">Kajang &amp; KL Toll Stamp Card</p>
+                                    <p class="text-[11px] text-muted">2 of 3 RFID trips completed for RM 5</p>
+                                </div>
+                                <!-- 3 Visual Stamps -->
+                                <!--<div class="flex items-center gap-1.5 shrink-0">
+                                    <span class="w-6 h-6 rounded-full btn-primary flex items-center justify-center"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
+                                    <span class="w-6 h-6 rounded-full btn-primary flex items-center justify-center"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
+                                    <span class="w-6 h-6 rounded-full surface-alt border border-dashed border-theme flex items-center justify-center text-[10px] font-bold text-muted">3</span>
+                                </div>
+                            </div>-->
+                        </div>
+                    
+                        <!-- 4 Circle Reward Quick-Links (Theme-Safe) -->
+                        <div class="surface-card rounded-3xl p-4">
+                            <div class="grid grid-cols-4 gap-2 text-center">
+                                <!-- 1. A+ Rewards -->
+                                <button type="button" onclick="showToast('Opening A+ Rewards Hub'); announce('A Plus Rewards')"
+                                        class="flex flex-col items-center gap-1.5 active:scale-95 transition">
+                                    <div class="w-12 h-12 rounded-full accent-badge flex items-center justify-center">
+                                        <i data-lucide="award" class="w-5 h-5 text-brand-primary"></i>
+                                    </div>
+                                    <span class="text-[11px] font-bold leading-tight">A+ Rewards</span>
+                                </button>
+
+                                <!-- 2. Cinema Tickets -->
+                                <button type="button" onclick="showToast('Opening GSC & TGV Cinema Tickets'); announce('Cinema Tickets')"
+                                        class="flex flex-col items-center gap-1.5 active:scale-95 transition">
+                                    <div class="w-12 h-12 rounded-full accent-badge flex items-center justify-center">
+                                        <i data-lucide="clapperboard" class="w-5 h-5 text-brand-primary"></i>
+                                    </div>
+                                    <span class="text-[11px] font-bold leading-tight">Cinema</span>
+                                </button>
+
+                                <!-- 3. Gift Cards / Vouchers -->
+                                <button type="button" onclick="showToast('Opening Gift Vouchers'); announce('Gift Vouchers')"
+                                        class="flex flex-col items-center gap-1.5 active:scale-95 transition">
+                                    <div class="w-12 h-12 rounded-full accent-badge flex items-center justify-center">
+                                        <i data-lucide="gift" class="w-5 h-5 text-brand-primary"></i>
+                                    </div>
+                                    <span class="text-[11px] font-bold leading-tight">Gift</span>
+                                </button>
+
+                                <!-- 4. My Vouchers -->
+                                <button type="button" onclick="showToast('You have 3 active vouchers ready to use'); announce('My Vouchers')"
+                                        class="flex flex-col items-center gap-1.5 active:scale-95 transition">
+                                    <div class="w-12 h-12 rounded-full accent-badge flex items-center justify-center">
+                                        <i data-lucide="ticket" class="w-5 h-5 text-brand-primary"></i>
+                                    </div>
+                                    <span class="text-[11px] font-bold leading-tight">Vouchers</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2 pt-2">
+                            <div class="flex items-center justify-between pt-2 px-1 pb-1">
+                                <span class="text-xs font-bold uppercase tracking-wider text-muted">Spotlight Deals</span>
+                                <span class="text-[11px] font-bold text-brand-primary">Swipe for more</span>
+                            </div>
+                                <div class="mt-4 relative hci-zone pb-2">
+                                    <div class="overflow-hidden rounded-3xl">
+                                        <div id="adCarouselTrack" class="carousel-track flex transition-transform duration-500 ease-out">
+
+                                        <!-- Slide 1: Pink & Cyan Lifestyle Water Ad (Matches Reference Screenshot) -->
+                                        <div onclick="showToast('External Ad: Evian #liveyoung Campaign')" class="w-full h-40 rounded-2xl overflow-hidden shrink-0 flex shadow-sm cursor-pointer relative select-none">
+                                            <!-- Left Pink Half -->
+                                            <div class="w-1/2 bg-gradient-to-br from-pink-200 via-pink-300 to-rose-200 p-3 flex flex-col justify-between text-white">
+                                                <span class="text-[9px] italic font-semibold text-white/95 drop-shadow-xs">Luka Sabbat</span>
+                                                <div>
+                                                    <p class="text-sm font-black italic leading-[1.05] tracking-tight drop-shadow-xs">I WANNA BE WHAT I WANNA</p>
+                                                    <p class="text-[8px] font-medium mt-1 text-white/95">I wanna #liveyoung</p>
+                                                </div>
+                                                <div class="flex items-center gap-1 text-[10px] font-extrabold tracking-tight text-white/95">
+                                                    <i data-lucide="mountain" class="w-3 h-3"></i>
+                                                    <span>evian</span>
+                                                </div>
+                                            </div>
+                                            <!-- Right Cyan Half -->
+                                            <div class="w-1/2 bg-gradient-to-b from-cyan-400 to-sky-300 p-3 flex flex-col justify-between items-end text-white relative">
+                                                <span class="text-[8px] font-bold text-right leading-tight">Natural<br>electrolytes</span>
+                                                <!-- Stylized Bottle Illustration -->
+                                                <div class="my-auto mx-auto w-9 h-20 rounded-xl bg-white/45 border border-white/80 backdrop-blur-xs flex items-center justify-center -rotate-12 shadow-xs">
+                                                    <span class="bg-pink-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-xs">evian</span>
+                                                </div>
+                                                <span class="text-[7px] uppercase tracking-widest opacity-80">Sponsored</span>
+                                            </div>
+                                        </div>
+
+                                        <!-- Slide 2: Red AIA Insurance Banner (Peeking on right edge initially) -->
+                                        <div onclick="showToast('External Ad: AIA Insurance Promo')" class="w-full h-40 rounded-2xl overflow-hidden shrink-0 bg-gradient-to-r from-rose-700 to-red-600 p-4 text-white flex flex-col justify-between shadow-sm cursor-pointer">
+                                            <div class="flex items-center gap-1.5">
+                                                <div class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center">
+                                                    <i data-lucide="mountain-snow" class="w-3.5 h-3.5"></i>
+                                                </div>
+                                                <span class="text-xs font-extrabold tracking-wider">AIA</span>
+                                            </div>
+                                            <div>
+                                                <p class="text-base font-black leading-tight">Get your Family Covered with AIA</p>
+                                                <p class="text-[11px] text-rose-100 mt-1">Instant protection from RM 15/month</p>
+                                            </div>
+                                            <span class="w-fit px-3 py-1 rounded-full bg-white text-rose-700 text-[10px] font-extrabold">Learn More</span>
+                                        </div>
+
+                                        <!-- Slide 3: Cashback Credit Card Promo -->
+                                        <div onclick="showToast('External Ad: Visa Cashback Promo')" class="w-full h-40 rounded-2xl overflow-hidden shrink-0 bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-900 p-4 text-white flex flex-col justify-between shadow-sm cursor-pointer">
+                                            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Touch 'n Go Visa</span>
+                                            <div>
+                                                <p class="text-base font-black leading-tight">Earn 5% Unlimited Cashback Overseas</p>
+                                                <p class="text-[11px] text-slate-300 mt-1">Zero annual fee &amp; zero markup</p>
+                                            </div>
+                                            <span class="w-fit px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold">Apply Now</span>
+                                        </div>
+
+                                        <!-- Slide 4: Lazada / E-Commerce Voucher -->
+                                        <div onclick="showToast('External Ad: E-Commerce Payday Sale')" class="w-full h-40 rounded-2xl overflow-hidden shrink-0 bg-gradient-to-r from-orange-500 to-pink-600 p-4 text-white flex flex-col justify-between shadow-sm cursor-pointer">
+                                            <span class="text-[10px] font-bold uppercase tracking-wider bg-black/20 w-fit px-2 py-0.5 rounded">Payday Voucher</span>
+                                            <div>
+                                                <p class="text-base font-black leading-tight">RM 18 OFF Checkout with eWallet</p>
+                                                <p class="text-[11px] text-orange-100 mt-1">Limited daily redemption • T&amp;C apply</p>
+                                            </div>
+                                            <span class="w-fit px-3 py-1 rounded-full bg-white text-orange-600 text-[10px] font-extrabold">Collect Now</span>
+                                        </div>
+
+                                        <!-- Ad 1: ZUS Coffee x Touch 'n Go eWallet Promo -->
+                                        <div onclick="showToast('Promo Claimed: ZUS Coffee RM5 Off')"
+                                            class="w-full h-40 rounded-3xl overflow-hidden shrink-0 bg-gradient-to-br from-[#0b1f44] via-[#13336e] to-[#1d4ed8] p-4 text-white flex items-center justify-between shadow-sm cursor-pointer relative select-none">
+                                            <div class="space-y-1.5 max-w-[65%] z-10">
+                                                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">ZUS x TNG</span>
+                                                <p class="text-base font-black leading-tight">Buy 1 Free 1 Spanish Latte</p>
+                                                <p class="text-[11px] text-blue-100">Pay via eWallet at any ZUS outlet</p>
+                                                <span class="inline-block mt-1 px-3 py-1 rounded-full bg-white text-[#0b1f44] text-[10px] font-extrabold">Redeem Voucher</span>
+                                            </div>
+                                            <!-- Decorative Coffee Cup Badge -->
+                                            <div class="w-20 h-20 rounded-3xl bg-white/10 border border-white/20 flex flex-col items-center justify-center shrink-0 rotate-6">
+                                                <i data-lucide="coffee" class="w-8 h-8 text-amber-300"></i>
+                                                <span class="text-[9px] font-black tracking-widest mt-1">ZUS</span>
+                                            </div>
+                                        </div>
+
+                                        <!-- Ad 2: PLUS Highway RFID Cashback -->
+                                        <div onclick="showToast('Activated: 10% Weekend Toll Cashback')"
+                                            class="w-full h-40 rounded-3xl overflow-hidden shrink-0 bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 p-4 text-white flex items-center justify-between shadow-sm cursor-pointer relative select-none">
+                                            <div class="space-y-1.5 max-w-[68%] z-10">
+                                                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-black/25">Balik Kampung</span>
+                                                <p class="text-base font-black leading-tight">10% Toll Cashback with RFID</p>
+                                                <p class="text-[11px] text-emerald-50">Valid on PLUS &amp; LDP highways this weekend</p>
+                                                <span class="inline-block mt-1 px-3 py-1 rounded-full bg-white text-emerald-700 text-[10px] font-extrabold">Activate Now</span>
+                                            </div>
+                                            <div class="w-20 h-20 rounded-full bg-white/15 border border-white/25 flex flex-col items-center justify-center shrink-0">
+                                                <i data-lucide="car-front" class="w-8 h-8 text-white"></i>
+                                                <span class="text-[9px] font-extrabold mt-1">RFID</span>
+                                            </div>
+                                        </div>
+
+                                        <!-- Ad 3: GSC / TGV Movie Ticket Deal -->
+                                        <div onclick="showToast('Promo Applied: RM10 Weekend Movie Tickets')"
+                                            class="w-full h-40 rounded-3xl overflow-hidden shrink-0 bg-gradient-to-br from-purple-900 via-fuchsia-800 to-rose-700 p-4 text-white flex items-center justify-between shadow-sm cursor-pointer relative select-none">
+                                            <div class="space-y-1.5 max-w-[66%] z-10">
+                                                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-pink-400/30 border border-pink-300/40">Movie Mania</span>
+                                                <p class="text-base font-black leading-tight">RM 10 Movie Tickets Every Friday</p>
+                                                <p class="text-[11px] text-fuchsia-100">Book inside eWallet • Free popcorn upgrade</p>
+                                                <span class="inline-block mt-1 px-3 py-1 rounded-full bg-amber-300 text-slate-950 text-[10px] font-extrabold">Book Seats</span>
+                                            </div>
+                                            <div class="w-20 h-20 rounded-3xl bg-white/10 border border-white/20 flex flex-col items-center justify-center shrink-0 -rotate-6">
+                                                <i data-lucide="clapperboard" class="w-8 h-8 text-amber-300"></i>
+                                                <span class="text-[9px] font-extrabold mt-1">GSC • TGV</span>
+                                            </div>
+                                        </div>
+
+                                        <!-- Ad 4: GO+ Bonus Yield Promo -->
+                                        <div onclick="showToast('GO+ Bonus: +1.5% p.a. Boost Activated!')"
+                                            class="w-full h-40 rounded-3xl overflow-hidden shrink-0 bg-gradient-to-r from-slate-900 via-blue-950 to-sky-900 p-4 text-white flex items-center justify-between shadow-sm cursor-pointer relative select-none">
+                                            <div class="space-y-1.5 max-w-[66%] z-10">
+                                                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-400/25 text-sky-300">GO+ Boost</span>
+                                                <p class="text-base font-black leading-tight">Earn up to 4.8% p.a. Daily Return</p>
+                                                <p class="text-[11px] text-slate-300">Cash in RM 100 to unlock 30-day bonus rate</p>
+                                                <span class="inline-block mt-1 px-3 py-1 rounded-full bg-sky-400 text-slate-950 text-[10px] font-extrabold">Top Up GO+</span>
+                                            </div>
+                                            <div class="w-20 h-20 rounded-3xl bg-sky-400/15 border border-sky-300/25 flex flex-col items-center justify-center shrink-0">
+                                                <i data-lucide="trending-up" class="w-8 h-8 text-sky-300"></i>
+                                                <span class="text-[9px] font-extrabold text-sky-200 mt-1">+4.8%</span>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                                <!-- Carousel Pagination Dots -->
+                                <div class="flex items-center justify-center gap-1.5 mt-2.5 pt-1">
+                                    <button onclick="goToSlide(0)" class="ad-dot w-4 h-1.5 rounded-full bg-blue-600 transition-all" aria-label="Slide 1"></button>
+                                    <button onclick="goToSlide(1)" class="ad-dot w-1.5 h-1.5 rounded-full bg-slate-300 transition-all" aria-label="Slide 2"></button>
+                                    <button onclick="goToSlide(2)" class="ad-dot w-1.5 h-1.5 rounded-full bg-slate-300 transition-all" aria-label="Slide 3"></button>
+                                    <button onclick="goToSlide(3)" class="ad-dot w-1.5 h-1.5 rounded-full bg-slate-300 transition-all" aria-label="Slide 4"></button>
+                                    <button onclick="goToSlide(4)" class="ad-dot w-1.5 h-1.5 rounded-full bg-slate-300 transition-all" aria-label="Slide 5"></button>
+                                    <button onclick="goToSlide(5)" class="ad-dot w-1.5 h-1.5 rounded-full bg-slate-300 transition-all" aria-label="Slide 6"></button>
+                                    <button onclick="goToSlide(6)" class="ad-dot w-1.5 h-1.5 rounded-full bg-slate-300 transition-all" aria-label="Slide 7"></button>
+                                    <button onclick="goToSlide(7)" class="ad-dot w-1.5 h-1.5 rounded-full bg-slate-300 transition-all" aria-label="Slide 8"></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!--* Relocated Partner Deals (Previously cluttering the Home screen) -->
+                        <div class="space-y-3 pt-1">
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-muted px-1">Featured Partner Offers</h2>
+
+                            <!--* Evian Offer Card (Relocated from original TNG Home) -->
+                            <div class="surface-card rounded-3xl p-4 flex items-center justify-between gap-3">
+                                <div class="space-y-1">
+                                    <span class="accent-badge text-[10px] font-bold px-2 py-0.5 rounded-md">Beverage Deal</span>
+                                    <h3 class="font-bold text-sm">Evian Natural Mineral Water</h3>
+                                    <p class="text-xs text-muted">RM 2.00 instant cashback at participating stores</p>
+                                </div>
+                                <button data-voucher="Evian RM2 Cashback" class="btn-primary px-3.5 py-2 rounded-xl text-xs font-bold shrink-0">
+                                    Claim
+                                </button>
+                            </div>
+
+                            <!--* AIA SafeTrip Card (Relocated from original TNG Home) -->
+                            <div class="surface-card rounded-3xl p-4 flex items-center justify-between gap-3">
+                                <div class="space-y-1">
+                                    <span class="accent-badge text-[10px] font-bold px-2 py-0.5 rounded-md">Travel Protection</span>
+                                    <h3 class="font-bold text-sm">AIA SafeTrip Coverage</h3>
+                                    <p class="text-xs text-muted">15% off domestic & ASEAN travel plans</p>
+                                </div>
+                                <button data-voucher="AIA 15% Off" class="btn-primary px-3.5 py-2 rounded-xl text-xs font-bold shrink-0">
+                                    Claim
+                                </button>
+                            </div>
+
+                            <!--* GOfinance Card (Relocated from original TNG Home) -->
+                            <div class="surface-card rounded-3xl p-4 flex items-center justify-between gap-3">
+                                <div class="space-y-1">
+                                    <span class="accent-badge text-[10px] font-bold px-2 py-0.5 rounded-md">GOfinance</span>
+                                    <h3 class="font-bold text-sm">GO+ Daily Returns</h3>
+                                    <p class="text-xs text-muted">Start investing with just RM 10</p>
+                                </div>
+                                <button data-voucher="GO+ Starter Bonus" class="btn-primary px-3.5 py-2 rounded-xl text-xs font-bold shrink-0">
+                                    Claim
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2 pt-2">
+                            <div class="flex items-center justify-between pt-2 px-1">
+                                <span class="text-xs font-bold uppercase tracking-wider text-muted">Hot Picks For You</span>
+                                <span class="text-[11px] font-bold text-brand-primary pr-1">Limited Time</span>
+                            </div>
+
+                            <!-- 2-Column Vertical Promo Cards -->
+                            <div class="grid grid-cols-2 gap-3  pb-5">
+                                <!-- Vertical Card 1: Tealive / Boba Deal -->
+                                <div onclick="showToast('Claimed: Tealive RM2.50 Second Cup')"
+                                    class="rounded-3xl p-4 bg-gradient-to-b from-indigo-600 to-purple-700 text-white flex flex-col justify-between h-44 shadow-sm cursor-pointer active:scale-95 transition">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/20">Tealive</span>
+                                        <i data-lucide="cup-soda" class="w-4 h-4 text-purple-200"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-black leading-snug">2nd Cup at RM 2.50 Only</p>
+                                        <p class="text-[10px] text-purple-100 mt-1">Valid Mon–Thu • 2pm–5pm</p>
+                                    </div>
+                                    <span class="w-full py-1.5 rounded-full bg-white text-indigo-700 text-[10px] font-extrabold text-center">
+                                        Grab Deal
+                                    </span>
+                                </div>
+
+                                <!-- Vertical Card 2: CarInsure / Road Tax -->
+                                <div onclick="showToast('Quote Ready: Free RM50 Petrol Voucher')"
+                                    class="rounded-3xl p-4 bg-gradient-to-b from-sky-600 to-blue-800 text-white flex flex-col justify-between h-44 shadow-sm cursor-pointer active:scale-95 transition">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/20">CarInsure</span>
+                                        <i data-lucide="shield-check" class="w-4 h-4 text-sky-200"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-black leading-snug">Free RM 50 Fuel Voucher</p>
+                                        <p class="text-[10px] text-sky-100 mt-1">Renew motor insurance in 3 mins</p>
+                                    </div>
+                                    <span class="w-full py-1.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold text-center">
+                                        Get Quote
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!--* VIEW 4: PROFILE & ACCESSIBILITY / INCLUSIVE DESIGN SETTINGS -->
+                <section id="view-profile" class="view-section hidden px-5 pt-5 space-y-4">
+                    <!--* User Profile Header -->
+                    <div class="surface-card rounded-3xl p-4 flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl btn-primary flex items-center justify-center font-extrabold text-base shrink-0">
+                            AL
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h1 class="font-extrabold text-base truncate">Alex Lim</h1>
+                            <p class="text-xs text-muted">Verified eWallet Account • +60 12-345 6789</p>
+                        </div>
+                    </div>
+
+                    <!--* ACCESSIBILITY & INCLUSIVE DESIGN HUB -->
+                    <div class="surface-card rounded-3xl p-4 space-y-4">
+                        <div class="flex items-center gap-2">
+                            <div class="p-2 rounded-xl accent-badge">
+                                <i data-lucide="accessibility" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <h2 class="font-extrabold text-sm">Accessibility & Display</h2>
+                                <p class="text-[11px] text-muted">Inclusive controls for every user</p>
+                            </div>
+                        </div>
+
+                        <!--* 1. Theme Selector (Unified Light, Dark, High-Contrast Black & White) -->
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold block">Visual Theme Mode</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button data-theme-action="light" id="theme-btn-light" class="theme-selector-btn p-2.5 rounded-2xl border-2 text-center transition">
+                                    <i data-lucide="sun" class="w-4 h-4 mx-auto mb-1"></i>
+                                    <span class="text-[11px] font-bold block">Clean Blue</span>
+                                </button>
+                                <button data-theme-action="dark" id="theme-btn-dark" class="theme-selector-btn p-2.5 rounded-2xl border-2 text-center transition">
+                                    <i data-lucide="moon" class="w-4 h-4 mx-auto mb-1"></i>
+                                    <span class="text-[11px] font-bold block">Dark Mode</span>
+                                </button>
+                                <button data-theme-action="monochrome" id="theme-btn-monochrome" class="theme-selector-btn p-2.5 rounded-2xl border-2 text-center transition">
+                                    <i data-lucide="contrast" class="w-4 h-4 mx-auto mb-1"></i>
+                                    <span class="text-[11px] font-bold block">B&W Contrast</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!--* 2. Font Size Adjuster -->
+                        <div class="space-y-2 pt-2 border-t border-theme">
+                            <div class="flex items-center justify-between">
+                                <label class="text-xs font-bold">Text Size Scaling</label>
+                                <span id="fontScaleLabel" class="text-xs font-bold accent-badge px-2 py-0.5 rounded-md">100% (Standard)</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button data-font-scale="1" data-font-label="100% (Standard)" id="font-btn-1" class="font-selector-btn py-2 rounded-xl border text-xs font-bold">A (100%)</button>
+                                <button data-font-scale="1.12" data-font-label="112% (Large)" id="font-btn-1.12" class="font-selector-btn py-2 rounded-xl border text-sm font-bold">A+ (112%)</button>
+                                <button data-font-scale="1.24" data-font-label="124% (Extra Large)" id="font-btn-1.24" class="font-selector-btn py-2 rounded-xl border text-base font-extrabold">A++ (124%)</button>
+                            </div>
+                        </div>
+
+                        <!--* 3. Senior / Simplified Layout Toggle -->
+                        <div class="pt-2 border-t flex items-center justify-between gap-3 border-theme">
+                            <div>
+                                <p class="text-xs font-bold">Senior / Simplified Layout</p>
+                                <p class="text-[11px] text-muted">Larger 2-column buttons with clear labels</p>
+                            </div>
+                            <input type="checkbox" id="seniorModeToggle" class="w-5 h-5 accent-blue-600 rounded cursor-pointer">
+                        </div>
+
+                        <!--* 4. Screen Reader / Voice Readout Simulation -->
+                        <div class="pt-2 border-t flex items-center justify-between gap-3 border-theme">
+                            <div>
+                                <p class="text-xs font-bold">Screen Reader Voice Assist</p>
+                                <p class="text-[11px] text-muted">Reads button labels aloud with visual captions</p>
+                            </div>
+                            <input type="checkbox" id="screenReaderToggle" class="w-5 h-5 accent-blue-600 rounded cursor-pointer">
+                        </div>
+                    </div>
+
+                    <!--* Standard Account Options -->
+                    <div class="surface-card rounded-3xl p-4 divide-y border-theme">
+                        <div class="py-2.5 flex items-center justify-between text-xs font-semibold">
+                            <span class="flex items-center gap-2.5"><i data-lucide="shield-check" class="w-4 h-4"></i> Security & Biometrics</span>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-muted"></i>
+                        </div>
+                        <div class="py-2.5 flex items-center justify-between text-xs font-semibold">
+                            <span class="flex items-center gap-2.5"><i data-lucide="credit-card" class="w-4 h-4"></i> Linked Bank & TnG Cards</span>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-muted"></i>
+                        </div>
+                    </div>
+                </section>
+
+
+                
+                <!-- Unified QR Hub: Scan | Pay | Receive -->
+                <div id="view-qrhub" class="view-section hidden">
+
+                    <!-- Top Header + 3-Way Segmented Slider -->
+                    <div class="brand-header px-5 pt-4 pb-5">
+                        <div class="flex items-center justify-between mb-4">
+                            <button data-action="open-view" data-view="home" aria-label="Back to Home"
+                                    class="p-1.5 -ml-1.5 rounded-full hover:bg-white/10 transition">
+                                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                            </button>
+                            <h2 id="qrHubTitle" class="text-base font-bold">Scan QR</h2>
+                            <div class="w-8"></div>
+                        </div>
+
+                        <!-- 3-Way Segmented Slider Pill -->
+                        <div class="relative bg-black/20 p-1 rounded-full grid grid-cols-3 text-center text-xs font-bold select-none">
+                            <!-- Sliding White Pill Indicator -->
+                            <div id="qrSliderPill"
+                                class="absolute top-1 bottom-1 left-1 w-[calc(33.333%-4px)] bg-white rounded-full shadow-sm transition-transform duration-300 ease-out">
+                            </div>
+
+                            <button type="button" id="qrTab-scan" onclick="switchQrTab('scan')"
+                                    class="relative z-10 py-2 rounded-full text-slate-900 transition-colors">
+                                Scan
+                            </button>
+                            <button type="button" id="qrTab-pay" onclick="switchQrTab('pay')"
+                                    class="relative z-10 py-2 rounded-full text-white/85 transition-colors">
+                                Pay
+                            </button>
+                            <button type="button" id="qrTab-receive" onclick="switchQrTab('receive')"
+                                    class="relative z-10 py-2 rounded-full text-white/85 transition-colors">
+                                Receive
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- PANEL 1: SCAN QR (Camera Viewfinder) -->
+                    <div id="qrPanel-scan" class="qr-panel p-5 space-y-4">
+                        <div class="bg-slate-950 rounded-[32px] p-6 flex flex-col items-center justify-center text-white relative overflow-hidden min-h-[340px]">
+                            <p class="text-xs text-slate-300 mb-5 text-center">Align DuitNow or merchant QR code within the frame</p>
+
+                            <!-- Scanner Frame Corners -->
+                            <div class="w-52 h-52 relative flex items-center justify-center">
+                                <div class="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-sky-400 rounded-tl-2xl"></div>
+                                <div class="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-sky-400 rounded-tr-2xl"></div>
+                                <div class="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-sky-400 rounded-bl-2xl"></div>
+                                <div class="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-sky-400 rounded-br-2xl"></div>
+                                <i data-lucide="qr-code" class="w-24 h-24 text-white/20"></i>
+                                <!-- Animated Laser Line -->
+                                <div class="absolute inset-x-3 h-0.5 bg-sky-400 shadow-[0_0_12px_#38bdf8] animate-pulse"></div>
+                            </div>
+
+                            <!-- Simulated Scan Trigger for Demo -->
+                            <button onclick="showToast('Merchant QR Detected: Mamak Bistro (RM 12.50)')"
+                                    class="mt-6 px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-xs font-bold transition">
+                                Simulate QR Scan
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <button onclick="showToast('Flashlight toggled')" class="surface-card rounded-2xl p-3 flex items-center justify-center gap-2 text-xs font-bold">
+                                <i data-lucide="flashlight" class="w-4 h-4 text-brand-primary"></i>
+                                <span>Flashlight</span>
+                            </button>
+                            <button onclick="showToast('Opening photo gallery...')" class="surface-card rounded-2xl p-3 flex items-center justify-center gap-2 text-xs font-bold">
+                                <i data-lucide="image" class="w-4 h-4 text-brand-primary"></i>
+                                <span>Scan from Gallery</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- PANEL 2: PAY QR (Black Merchant Payment QR + Barcode) -->
+                    <div id="qrPanel-pay" class="qr-panel hidden p-5 space-y-4">
+                        <div class="surface-card rounded-[32px] p-5 flex flex-col items-center text-center">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-muted mb-1">Show to Cashier</span>
+                            <h3 class="text-sm font-extrabold mb-4">Touch 'n Go eWallet Pay</h3>
+
+                            <!-- Simulated Barcode -->
+                            <div class="w-full bg-white p-3 rounded-2xl border border-slate-200 mb-4 flex flex-col items-center">
+                                <div class="h-12 w-4/5 bg-[repeating-linear-gradient(90deg,#0f172a_0px,#0f172a_2px,#fff_2px,#fff_5px,#0f172a_5px,#0f172a_9px,#fff_9px,#fff_11px)]"></div>
+                                <span class="text-[10px] font-mono text-slate-600 mt-1.5 tracking-widest">2890 •••• •••• 4821</span>
+                            </div>
+
+                            <!-- Black Payment QR -->
+                            <div class="p-4 bg-white rounded-2xl border-2 border-slate-900 mb-3">
+                                <svg viewBox="0 0 100 100" class="w-40 h-40 text-slate-900" fill="currentColor">
+                                    <path d="M10,10 h25 v25 h-25 z M15,15 v15 h15 v-15 z M20,20 h5 v5 h-5 z M65,10 h25 v25 h-25 z M70,15 v15 h15 v-15 z M75,20 h5 v5 h-5 z M10,65 h25 v25 h-25 z M15,70 v15 h15 v-15 z M20,75 h5 v5 h-5 z M42,10 h6 v12 h-6 z M52,16 h6 v14 h-6 z M42,30 h12 v6 h-12 z M10,42 h14 v6 h-14 z M30,42 h18 v6 h-18 z M54,42 h10 v14 h-10 z M70,42 h20 v6 h-20 z M20,52 h16 v6 h-16 z M42,54 h6 v16 h-6 z M70,54 h12 v12 h-12 z M86,54 h4 v20 h-4 z M42,76 h14 v14 h-14 z M62,72 h12 v6 h-12 z M62,84 h28 v6 h-28 z"/>
+                                </svg>
+                            </div>
+                            <p class="text-[11px] text-muted flex items-center gap-1">
+                                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-500"></i>
+                                Auto-refreshes every 60s for security
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- PANEL 3: RECEIVE QR (Pink DuitNow QR) -->
+                    <div id="qrPanel-receive" class="qr-panel hidden p-5 space-y-3">
+                        <div class="surface-card rounded-[32px] p-5 flex flex-col items-center text-center">
+                            <p class="text-xs text-muted mb-1">Scan this QR to transfer to</p>
+                            <h3 class="text-base font-extrabold mb-4">Brooklyn Simmons</h3>
+
+                            <!-- DuitNow Pink QR Frame -->
+                            <div class="w-52 rounded-2xl overflow-hidden border-[6px] border-[#ed2c67] bg-white shadow-sm mb-4">
+                                <div class="p-3 flex items-center justify-center">
+                                    <svg viewBox="0 0 100 100" class="w-40 h-40 text-[#ed2c67]" fill="currentColor">
+                                        <path d="M10,10 h25 v25 h-25 z M15,15 v15 h15 v-15 z M20,20 h5 v5 h-5 z M65,10 h25 v25 h-25 z M70,15 v15 h15 v-15 z M75,20 h5 v5 h-5 z M10,65 h25 v25 h-25 z M15,70 v15 h15 v-15 z M20,75 h5 v5 h-5 z M42,10 h6 v12 h-6 z M52,16 h6 v14 h-6 z M42,30 h12 v6 h-12 z M10,42 h14 v6 h-14 z M30,42 h18 v6 h-18 z M54,42 h10 v14 h-10 z M70,42 h20 v6 h-20 z M20,52 h16 v6 h-16 z M42,54 h6 v16 h-6 z M70,54 h12 v12 h-12 z M86,54 h4 v20 h-4 z M42,76 h14 v14 h-14 z M62,72 h12 v6 h-12 z M62,84 h28 v6 h-28 z"/>
+                                    </svg>
+                                </div>
+                                <div class="bg-[#ed2c67] text-white text-[10px] font-extrabold tracking-wider py-1.5 uppercase">
+                                    MALAYSIA NATIONAL QR
+                                </div>
+                            </div>
+
+                            <div id="receiveAmountBadge" class="hidden mb-3 px-3 py-1 rounded-full accent-badge text-xs font-bold">
+                                Requesting: <span id="receiveAmountText">RM 0.00</span>
+                            </div>
+
+                            <div class="w-full space-y-2.5 pt-2">
+                                <button onclick="showToast('DuitNow QR saved to gallery')"
+                                        class="w-full py-2.5 rounded-full btn-primary text-xs font-bold shadow-sm">
+                                    Download QR code
+                                </button>
+                                <button onclick="setReceiveAmount()"
+                                        class="w-full py-2.5 rounded-full surface-card border-2 text-brand-primary text-xs font-bold hover:opacity-90 transition">
+                                    Enter specific amount
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAGE: FULL TRANSFER SCREEN (Compact Top Bar + Swipeable Account Cards) -->
+                <section id="view-transfer" class="view-section hidden">
+                    <!-- 1. Compact Blue Top Bar Only -->
+                    <div class="brand-header px-5 pt-3 pb-9">
+                        <div class="flex items-center justify-between">
+                            <button data-action="open-view" data-view="home" aria-label="Back to Home"
+                                    class="p-1.5 -ml-1.5 rounded-full hover:bg-white/10 transition">
+                                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                            </button>
+                            <h2 class="text-base font-bold">Transfer</h2>
+                            <button onclick="openQrHub('scan')" aria-label="Scan DuitNow QR"
+                                    class="p-1.5 rounded-full bg-white/15 hover:bg-white/25 transition">
+                                <i data-lucide="scan-line" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 2. Curved Main Sheet -->
+                    <div class="px-5 -mt-5 pt-6 rounded-t-[24px] space-y-5 relative z-10 pb-6" style="background-color: var(--bg-app);">
+                        
+                        <!-- Swipeable Payment Account Cards -->
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between px-1">
+                                <span class="text-xs font-bold uppercase tracking-wider text-muted">Pay From</span>
+                                <span id="selectedSourceLabel" class="text-[11px] font-bold text-brand-primary">eWallet Balance</span>
+                            </div>
+
+                            <!-- Horizontal Snap Carousel -->
+                            <div class="-mx-5 px-5 py-2 flex gap-3.5 overflow-x-auto no-scrollbar snap-x snap-mandatory">
+                    
+                            <!-- Card 1: Main TNG eWallet -->
+                            <button type="button" onclick="selectPaySource(this, 'eWallet Balance')"
+                                    class="pay-source-card snap-center shrink-0 w-[98%] rounded-[15px] p-5 text-left brand-header ring-2 ring-offset-2 ring-blue-500 shadow-base transition-all">
+                                <div class="flex items-center justify-between mb-5">
+                                    <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/20">Primary Wallet</span>
+                                    <span class="source-check text-[11px] font-extrabold bg-white text-slate-900 px-2.5 py-0.5 rounded-full">Selected</span>
+                                </div>
+                                <p class="text-xs opacity-85 pt-16">Touch 'n Go eWallet</p>
+                                <p id="transferCardWalletBal" class="text-2xl font-extrabold tracking-tight mt-0.5">RM 482.50</p>
+                            </button>
+
+                            <!-- Card 2: GO+ Daily Returns -->
+                            <button type="button" onclick="selectPaySource(this, 'GO+ Balance')"
+                                    class="pay-source-card snap-center shrink-0 w-[98%] rounded-[15px] p-5 text-left surface-card border border-theme shadow-base transition-all">
+                                <div class="flex items-center justify-between mb-5">
+                                    <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full accent-badge">GO+ Auto-Debit</span>
+                                    <span class="source-check hidden text-[11px] font-extrabold btn-primary px-2.5 py-0.5 rounded-full">Selected</span>
+                                </div>
+                                <p class="text-xs text-muted pt-16">GO+ Investment Balance</p>
+                                <p class="text-2xl font-extrabold tracking-tight mt-0.5">RM 1,120.80</p>
+                            </button>
+
+                            <!-- Card 3: Linked TNG NFC Card -->
+                            <button type="button" onclick="selectPaySource(this, 'TNG NFC Card')"
+                                    class="pay-source-card snap-center shrink-0 w-[98%] rounded-[15px] p-5 text-left surface-card border border-theme shadow-base transition-all">
+                                <div class="flex items-center justify-between mb-5">
+                                    <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full accent-badge">NFC Card •••• 8842</span>
+                                    <span class="source-check hidden text-[11px] font-extrabold btn-primary px-2.5 py-0.5 rounded-full">Selected</span>
+                                </div>
+                                <p class="text-xs text-muted pt-16">Enhanced TNG Card</p>
+                                <p class="text-2xl font-extrabold tracking-tight mt-0.5">RM 64.20</p>
+                            </button>
+                        </div>
+
+                        <!-- Unified-Color Favorite Contacts Row -->
+                        <div class="surface-card rounded-3xl p-4 space-y-3">
+                            <div class="flex items-center justify-between px-1">
+                                <span class="text-xs font-bold uppercase tracking-wider text-muted">Favorites</span>
+                                <span class="text-[11px] font-semibold text-brand-primary">Tap to auto-fill</span>
+                            </div>
+
+                            <div class="flex items-start gap-3 overflow-x-auto no-scrollbar pb-1">
+                                <button type="button" onclick="selectTransferContact('Aisyah Rahman', '012-345 6789')"
+                                        class="flex flex-col items-center gap-1.5 shrink-0 w-16 active:scale-95 transition">
+                                    <div class="w-12 h-12 rounded-full btn-primary flex items-center justify-center font-extrabold text-sm">
+                                        AR
+                                    </div>
+                                    <span class="text-[11px] font-bold truncate w-full text-center">Aisyah</span>
+                                </button>
+
+                                <button type="button" onclick="selectTransferContact('Jason Tan', '013-579 2468')"
+                                        class="flex flex-col items-center gap-1.5 shrink-0 w-16 active:scale-95 transition">
+                                    <div class="w-12 h-12 rounded-full btn-primary flex items-center justify-center font-extrabold text-sm">
+                                        JT
+                                    </div>
+                                    <span class="text-[11px] font-bold truncate w-full text-center">Jason</span>
+                                </button>
+
+                                <button type="button" onclick="selectTransferContact('Priya Nair', '012-468 0135')"
+                                        class="flex flex-col items-center gap-1.5 shrink-0 w-16 active:scale-95 transition">
+                                    <div class="w-12 h-12 rounded-full btn-primary flex items-center justify-center font-extrabold text-sm">
+                                        PN
+                                    </div>
+                                    <span class="text-[11px] font-bold truncate w-full text-center">Priya</span>
+                                </button>
+
+                                <button type="button" onclick="selectTransferContact('Hafiz Zulkifli', '011-223 4455')"
+                                        class="flex flex-col items-center gap-1.5 shrink-0 w-16 active:scale-95 transition">
+                                    <div class="w-12 h-12 rounded-full btn-primary flex items-center justify-center font-extrabold text-sm">
+                                        HZ
+                                    </div>
+                                    <span class="text-[11px] font-bold truncate w-full text-center">Hafiz</span>
+                                </button>
+
+                                <!-- Add New Contact -->
+                                <button type="button" onclick="showToast('Opening phone contacts...')"
+                                        class="flex flex-col items-center gap-1.5 shrink-0 w-16 active:scale-95 transition">
+                                    <div class="w-12 h-12 rounded-full surface-alt border-2 border-dashed border-theme flex items-center justify-center text-muted">
+                                        <i data-lucide="plus" class="w-5 h-5"></i>
+                                    </div>
+                                    <span class="text-[11px] font-semibold text-muted truncate w-full text-center">New</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Transfer Form Card -->
+                        <div class="surface-card rounded-3xl p-4 space-y-3.5">
+
+                            <!-- Unified Recipient Card (Name + Phone Locked Together Cleanly) -->
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between px-1">
+                                    
+                                <label class="text-xs font-bold uppercase tracking-wider text-muted">Recipient</label>
+                                    <button type="button" id="toggleManualRecipientBtn" onclick="toggleManualRecipient()"
+                                            class="text-[12px] font-bold text-brand-primary hover:opacity-80 transition">
+                                        Enter manually
+                                    </button>
+                                </div>
+
+                                <!-- MODE A: Verified Favorite Contact Display (Default) -->
+                                <div id="verifiedRecipientCard" class="surface-alt rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        <div id="recipientAvatarBadge" class="w-11 h-11 rounded-full btn-primary flex items-center justify-center font-extrabold text-sm shrink-0">
+                                            HZ
+                                        </div>
+                                        <div class="min-w-0">
+                                            <div class="flex items-center gap-1.5">
+                                                <p id="selectedContactBadge" class="text-sm font-extrabold truncate">Hafiz Zulkifli</p>
+                                                <i data-lucide="badge-check" class="w-4 h-4 text-green shrink-0"></i>
+                                            </div>
+                                            <p id="selectedContactPhoneText" class="text-xs font-semibold text-muted mt-0.5">011-223 4455 • DuitNow ID</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- MODE B: Manual Phone Input (Hidden until user taps "Enter manually") -->
+                                <div id="manualRecipientBox" class="hidden">
+                                    <input id="transferRecipientInput" type="text" value="011-223 4455"
+                                        oninput="onManualPhoneType()"
+                                        placeholder="Enter phone number or DuitNow ID"
+                                        style="color: var(--text-primary);"
+                                        class="w-full px-3.5 py-3 rounded-xl surface-alt text-base font-bold outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                            </div>
+
+
+                            <div>
+                                <label class="text-xs font-bold block mb-1 pl-1">Amount (RM)</label>
+                                <input id="transferPageAmountInput" type="number" value="25.00" step="0.01"
+                                    style="color: var(--text-primary);"
+                                    class="w-full px-3.5 py-2.5 rounded-xl surface-alt text-base font-bold outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+
+                            <div class="grid grid-cols-4 gap-2 pt-0.5 pb-5">
+                                <button type="button" onclick="document.getElementById('transferPageAmountInput').value = '10.00'"
+                                        class="py-2 rounded-xl surface-alt text-xs font-bold hover:opacity-80 transition">RM 10</button>
+                                <button type="button" onclick="document.getElementById('transferPageAmountInput').value = '20.00'"
+                                        class="py-2 rounded-xl surface-alt text-xs font-bold hover:opacity-80 transition">RM 20</button>
+                                <button type="button" onclick="document.getElementById('transferPageAmountInput').value = '50.00'"
+                                        class="py-2 rounded-xl surface-alt text-xs font-bold hover:opacity-80 transition">RM 50</button>
+                                <button type="button" onclick="document.getElementById('transferPageAmountInput').value = '100.00'"
+                                        class="py-2 rounded-xl surface-alt text-xs font-bold hover:opacity-80 transition">RM 100</button>
+                            </div>
+
+                            <button type="button" onclick="submitTransferPage()"
+                                    class="btn-primary w-full py-3.5 rounded-full text-xs font-extrabold shadow-sm active:scale-95 transition mt-2">
+                                Confirm Transfer
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+
+
+            </div>
+
+            <!--* ==================== BOTTOM NAVIGATION BAR ==================== -->
+            <nav class="absolute bottom-0 left-0 right-0 surface-card border-t px-3 py-2 flex items-center justify-around z-30 border-theme">
+                <button data-action="open-view" data-view="home" data-announcement="Home Tab" id="nav-home" aria-label="Home Tab" class="nav-btn flex flex-col items-center gap-1 py-1 px-2 rounded-xl transition nav-active">
+                    <i data-lucide="home" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-bold">Home</span>
+                </button>
+
+                <button data-action="open-view" data-view="activity" data-announcement="Activity Tab" id="nav-activity" aria-label="Activity Tab" class="nav-btn flex flex-col items-center gap-1 py-1 px-2 rounded-xl transition nav-inactive">
+                    <i data-lucide="receipt-text" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-bold">Activity</span>
+                </button>
+
+                <!--* Central Quick Scan Action -->
+                <!--<button data-action="open-modal" data-modal="modal-scan" data-announcement="Quick Scan QR" aria-label="Quick Scan QR" class="btn-primary -mt-6 w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition">
+                    <i data-lucide="scan-line" class="w-6 h-6"></i>
+                </button>-->
+
+                <!--* Central Smart AI Assistant Action -->
+                <button data-action="open-modal" data-modal="modal-ai" data-announcement="Open AI Assistant for voice or text help"
+                        aria-label="AI Assistant"
+                        class="btn-primary -mt-6 w-14 h-14 rounded-full shadow-lg flex items-center justify-center relative active:scale-95 transition">
+                    <i data-lucide="sparkles" class="w-6 h-6"></i>
+                </button>
+
+
+                <button data-action="open-view" data-view="rewards" data-announcement="Rewards and Promotions Tab" id="nav-rewards" aria-label="Rewards Tab" class="nav-btn flex flex-col items-center gap-1 py-1 px-2 rounded-xl transition nav-inactive">
+                    <i data-lucide="gift" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-bold">Rewards</span>
+                </button>
+
+                <button data-action="open-view" data-view="profile" data-announcement="Profile and Accessibility Tab" id="nav-profile" aria-label="Profile and Accessibility Tab" class="nav-btn flex flex-col items-center gap-1 py-1 px-2 rounded-xl transition nav-inactive">
+                    <i data-lucide="user-cog" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-bold">Settings</span>
+                </button>
+            </nav>
+
+            <!--* ==================== INTERACTIVE MODALS ==================== -->
+
+            <!--* MODAL 1: CUSTOMIZE SHORTCUTS -->
+            <div id="modal-customize" class="hidden absolute inset-0 z-40 bg-black/50 backdrop-blur-xs flex items-end">
+    <div class="surface-card w-full rounded-t-[32px] p-5 pt-3 space-y-4 max-h-[85%] flex flex-col">
+        <!--* Bottom-sheet Grab Handle -->
+        <div class="w-10 h-1 rounded-full bg-slate-300/80 mx-auto shrink-0"></div>
+
+        <!--* Header -->
+        <div class="flex items-center justify-between">
+            <div>
+                <div class="flex items-center gap-2">
+                    <h3 class="font-extrabold text-base">Edit Shortcuts</h3>
+                    <span id="shortcutCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full accent-badge">6 active</span>
+                </div>
+                <p class="text-xs text-muted mt-0.5">Tap + or − to customize your Home grid</p>
+            </div>
+            <button data-close-modal="modal-customize" aria-label="Close" class="p-2 rounded-full surface-alt hover:opacity-80 transition">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!--* Two-Zone List Container -->
+        <div id="customizeList" class="overflow-y-auto space-y-4 pr-0.5 flex-1">
+            <!--* Rendered via JS -->
+        </div>
+
+        <!--* Save Button -->
+        <button data-close-modal="modal-customize" data-toast="Shortcuts saved to Home screen"
+                class="btn-primary w-full py-3.5 rounded-2xl text-xs font-extrabold shadow-sm">
+            Save Changes
+        </button>
+    </div>
+</div>
+
+
+<!--* Receive Money View (DuitNow QR) -->
+<div id="view-receive" class="view-section hidden">
+    <!--* Top Header & Sub-tabs -->
+    <div class="brand-header px-5 pt-4 pb-0">
+        <div class="flex items-center justify-between mb-4">
+            <button data-action="open-view" data-view="home" aria-label="Back to Home" class="p-1.5 -ml-1.5 rounded-full hover:bg-white/10 transition">
+                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            </button>
+            <h2 class="text-base font-bold">Receive</h2>
+            <div class="w-8"></div> <!--* Spacer for true centering -->
+        </div>
+
+        <!--* Tabs: Transfer | Receive | Money Packet -->
+        <div class="grid grid-cols-3 text-center text-xs font-semibold">
+            <button data-action="open-modal" data-modal="modal-transfer" class="pb-2.5 opacity-75 hover:opacity-100 transition">
+                Transfer
+            </button>
+            <button class="pb-2.5 font-bold border-b-4 border-amber-400">
+                Receive
+            </button>
+            <button data-action="open-view" data-view="home" class="pb-2.5 opacity-75 hover:opacity-100 transition">
+                Money Packet
+            </button>
+        </div>
+    </div>
+
+    <!--* Main QR Content -->
+    <div class="p-4 space-y-3">
+        <!--* QR Card -->
+        <!--<div class="surface-card rounded-3xl p-5 flex flex-col items-center text-center">
+            <p class="text-xs text-muted mb-1">Scan this QR to transfer to</p>
+            <h3 class="text-base font-extrabold mb-4">Brooklyn Simmons</h3>
+
+            <!--* DuitNow Pink QR Frame -->
+            <!--<div class="w-52 rounded-2xl overflow-hidden border-[6px] border-[#ed2c67] bg-white shadow-sm mb-4">
+                <div class="p-3 flex items-center justify-center">
+                    <!--* Clean Placeholder QR SVG in DuitNow Pink -->
+                    <!--<svg viewBox="0 0 100 100" class="w-40 h-40 text-[#ed2c67]" fill="currentColor">
+                        <path d="M10,10 h25 v25 h-25 z M15,15 v15 h15 v-15 z M20,20 h5 v5 h-5 z M65,10 h25 v25 h-25 z M70,15 v15 h15 v-15 z M75,20 h5 v5 h-5 z M10,65 h25 v25 h-25 z M15,70 v15 h15 v-15 z M20,75 h5 v5 h-5 z M42,10 h6 v12 h-6 z M52,16 h6 v14 h-6 z M42,30 h12 v6 h-12 z M10,42 h14 v6 h-14 z M30,42 h18 v6 h-18 z M54,42 h10 v14 h-10 z M70,42 h20 v6 h-20 z M20,52 h16 v6 h-16 z M42,54 h6 v16 h-6 z M70,54 h12 v12 h-12 z M86,54 h4 v20 h-4 z M42,76 h14 v14 h-14 z M62,72 h12 v6 h-12 z M62,84 h28 v6 h-28 z"/>
+                    </svg>
+                </div>
+                <div class="bg-[#ed2c67] text-white text-[10px] font-extrabold tracking-wider py-1.5 uppercase">
+                    MALAYSIA NATIONAL QR
+                </div>
+            </div>
+
+            <!--* Specific Amount Badge (Hidden until set) -->
+            <!--<div id="receiveAmountBadge" class="hidden mb-3 px-3 py-1 rounded-full accent-badge text-xs font-bold">
+                Requesting: <span id="receiveAmountText">RM 0.00</span>
+            </div>
+
+            <!--* Action Buttons -->
+            <!--<div class="w-full space-y-2.5">
+                <button data-announcement="Download QR code" onclick="showToast('DuitNow QR saved to gallery')"
+                        class="w-full py-2.5 rounded-full btn-primary text-xs font-bold shadow-sm">
+                    Download QR code
+                </button>
+                <button data-announcement="Enter specific amount" onclick="setReceiveAmount()"
+                        class="w-full py-2.5 rounded-full surface-card border-2 text-brand-primary text-xs font-bold hover:opacity-90 transition">
+                    Enter specific amount
+                </button>
+            </div>
+        </div>-->
+
+        <!--* QR Standee Promo Banner -->
+        <div class="surface-card rounded-2xl p-3.5 flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl accent-badge flex items-center justify-center shrink-0">
+                <i data-lucide="qr-code" class="w-6 h-6 text-brand-primary"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+                <p class="text-xs font-bold leading-snug">Get your own personal QR Standee to receive payments easily.</p>
+                <button onclick="showToast('Redirecting to QR Standee order...')" class="mt-1.5 px-3 py-1 rounded-full border border-theme text-[11px] font-bold text-brand-primary">
+                    Get It Now
+                </button>
+            </div>
+        </div>
+
+        <!--* DuitNow Account Number Accordion -->
+        <button onclick="showToast('DuitNow ID: 1092 8374 6510 (Copied)')"
+                class="w-full surface-card rounded-2xl p-3.5 flex items-center justify-center gap-2 text-xs font-bold hover:opacity-90 transition">
+            <span class="px-1.5 py-0.5 rounded bg-[#ed2c67] text-white text-[10px] font-extrabold">DuitNow</span>
+            <span>Account Number</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-muted ml-1"></i>
+        </button>
+    </div>
+</div>
+
+
+
+            <!--* MODAL 2: PAY QR / BARCODE -->
+            <div id="modal-pay" class="hidden absolute inset-0 z-40 bg-black/50 backdrop-blur-xs flex items-center justify-center p-5">
+                <div class="surface-card w-full rounded-3xl p-5 text-center space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-s font-extrabold uppercase tracking-wider text-brand-primary">DuitNow / TNG Pay</span>
+                        <button data-close-modal="modal-pay" class="p-1.5 rounded-full surface-alt"><i data-lucide="x" class="w-4 h-4"></i></button>
+                    </div>
+                    <p class="text-xs text-muted pt-2">Show this code to the cashier to pay</p>
+                    <!--* Generated High-Contrast SVG QR Pattern -->
+                    <div class="bg-white p-4 rounded-2xl border-2 border-slate-900 inline-block mx-auto">
+                        <svg width="150" height="150" viewBox="0 0 100 100" fill="#000000">
+                            <rect x="10" y="10" width="25" height="25" fill="none" stroke="#000" stroke-width="5"/>
+                            <rect x="17" y="17" width="11" height="11"/>
+                            <rect x="65" y="10" width="25" height="25" fill="none" stroke="#000" stroke-width="5"/>
+                            <rect x="72" y="17" width="11" height="11"/>
+                            <rect x="10" y="65" width="25" height="25" fill="none" stroke="#000" stroke-width="5"/>
+                            <rect x="17" y="72" width="11" height="11"/>
+                            <rect x="45" y="12" width="8" height="8"/><rect x="45" y="28" width="8" height="16"/>
+                            <rect x="12" y="45" width="16" height="8"/><rect x="36" y="45" width="12" height="12"/>
+                            <rect x="56" y="45" width="8" height="20"/><rect x="72" y="48" width="16" height="8"/>
+                            <rect x="45" y="72" width="14" height="8"/><rect x="68" y="68" width="10" height="18"/>
+                            <rect x="82" y="78" width="8" height="10"/>
+                        </svg>
+                    </div>
+                    <div class="surface-alt rounded-2xl p-3 flex items-center justify-between text-xs">
+                        <span class="text-muted">Auto-reload</span>
+                        <span class="font-bold">Active (RM 50)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!--* MODAL 3: SCAN QR -->
+            <div id="modal-scan" class="hidden absolute inset-0 z-40 bg-slate-950 text-white flex flex-col justify-between p-6">
+                <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-sm">Scan DuitNow / TNG QR</span>
+                    <button data-close-modal="modal-scan" class="p-2 rounded-full bg-white/15"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <div class="my-auto mx-auto w-60 h-60 rounded-3xl border-2 border-white/80 relative flex items-center justify-center">
+                    <div class="w-52 h-0.5 bg-sky-400 animate-bounce"></div>
+                    <span class="absolute bottom-3 text-[11px] text-white/80">Align QR code inside frame</span>
+                </div>
+                <button data-close-modal="modal-scan" data-open-modal="modal-pay" class="w-full py-3.5 rounded-2xl bg-white text-slate-900 font-extrabold text-xs">
+                    Switch to My Payment QR
+                </button>
+            </div>
+
+            <!--* MODAL 4: TRANSFER MONEY -->
+            <div id="modal-transfer" class="hidden absolute inset-0 z-40 bg-black/50 backdrop-blur-xs flex items-end">
+                <div class="surface-card w-full rounded-t-[32px] p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-s font-extrabold text-base">Quick Transfer</h3>
+                        <button data-close-modal="modal-transfer" class="p-2 rounded-full surface-alt"><i data-lucide="x" class="w-4 h-4"></i></button>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="pb-2">
+                            <label class="text-sm font-bold block mb-1 pl-1 pb-1">Recipient (Phone / DuitNow ID)</label>
+                            <input type="text" value="011 223 4455" class="w-full px-3.5 py-2.5 rounded-xl surface-alt text-s font-bold">
+                        </div>
+                        <div class="pb-2">
+                            <label class="text-sm font-bold block mb-1 pl-1 pb-1">Amount (RM)</label>
+                            <input type="number" id="transferAmountInput" value="25.00" class="w-full px-3.5 py-2.5 rounded-xl surface-alt text-s font-bold">
+                        </div>
+                    </div>
+                    <button id="executeTransferButton" class="btn-primary w-full py-3.5 rounded-3xl text-s font-extrabold">
+                        Confirm Transfer
+                    </button>
+                </div>
+            </div>
+
+            <!--* MODAL 5: ADD MONEY / RELOAD -->
+            <div id="modal-reload" class="hidden absolute inset-0 z-40 bg-black/50 backdrop-blur-xs flex items-end">
+                <div class="surface-card w-full rounded-t-[32px] p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-extrabold text-base">Add Money to eWallet</h3>
+                        <button data-close-modal="modal-reload" class="p-2 rounded-full surface-alt"><i data-lucide="x" class="w-4 h-4"></i></button>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button data-reload-amount="20" class="surface-alt py-3 rounded-2xl font-extrabold text-xs hover:opacity-80">+ RM 20</button>
+                        <button data-reload-amount="50" class="surface-alt py-3 rounded-2xl font-extrabold text-xs hover:opacity-80">+ RM 50</button>
+                        <button data-reload-amount="100" class="btn-primary py-3 rounded-2xl font-extrabold text-xs hover:opacity-90">+ RM 100</button>
+                    </div>
+                    <p class="text-[11px] text-center text-muted">Instant top-up via DuitNow Online Banking</p>
+                </div>
+            </div>
+
+            <!--* MODAL 6: CLEAN SEARCH -->
+            <div id="modal-search" class="hidden absolute inset-0 z-40 bg-black/50 backdrop-blur-xs flex items-start p-4 pt-14">
+                <div class="surface-card w-full rounded-3xl p-4 space-y-3">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="search" class="w-4 h-4 text-muted"></i>
+                        <input type="text" placeholder="Search Bills, RFID, Budi95, Transport..." class="flex-1 bg-transparent text-xs font-semibold focus:outline-none">
+                        <button data-close-modal="modal-search" class="text-xs font-bold text-brand-primary">Close</button>
+                    </div>
+                </div>
+            </div>
+
+            <!--* New / Edit Shortcut Bottom Sheet (Matches Image 3) -->
+            <div id="modal-routine" class="hidden absolute inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end">
+                <div class="surface-card w-full rounded-t-[32px] p-5 pt-3 space-y-4 max-h-[88%] flex flex-col">
+                    <!--* Grab Handle -->
+                    <div class="w-10 h-1 rounded-full bg-slate-300/80 mx-auto shrink-0"></div>
+
+                    <!--* Header -->
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <h3 id="routineModalTitle" class="font-extrabold text-base">New Shortcut</h3>
+                            <p class="text-xs text-muted">Group your favorite services into a quick routine</p>
+                        </div>
+                        <button data-close-modal="modal-routine" aria-label="Close" class="p-1.5 rounded-full surface-alt">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!--* Scrollable Builder Body -->
+                    <div class="overflow-y-auto no-scrollbar space-y-5 flex-1 p-1">
+
+                        <!--* Emoji Picker + Name & Description Inputs -->
+                        <div class="flex items-stretch gap-3">
+                            <button type="button" onclick="cycleRoutineIcon()" title="Tap to change icon"
+                                    class="w-20 rounded-2xl btn-primary flex flex-col items-center justify-center gap-1.5 shrink-0 active:scale-95 transition">
+                                <span id="routineIconDisplay" class="flex items-center justify-center">
+                                    <i data-lucide="car" class="w-6 h-6"></i>
+                                </span>
+                                <span class="text-[10px] font-bold opacity-85">Tap icon</span>
+                            </button>
+
+                            <div class="flex-1 space-y-2.5">
+                                <input id="routineNameInput" type="text" placeholder="Shortcut Name"
+                                    style="color: var(--text-primary);"
+                                    class="w-full px-3.5 py-2.5 rounded-xl surface-alt text-xs outline-none focus:ring-2 focus:ring-blue-500">
+                                <input id="routineDescInput" type="text" placeholder="Shortcut Description (Optional)"
+                                    style="color: var(--text-primary);"
+                                    class="w-full px-3.5 py-2.5 rounded-xl surface-alt text-xs outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+
+                        <!--* Selected Services Tray (With Red Minus Badges) -->
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-muted mb-2 px-1">Selected Services</p>
+                            <div id="selectedServicesTray" class="surface-alt rounded-2xl p-3.5 grid grid-cols-4 gap-3 min-h-[88px] items-center">
+                                <!--* Selected items rendered via JS -->
+                            </div>
+                        </div>
+
+                        <!--* Save / Create CTA Button -->
+                        <button type="button" id="saveRoutineBtn" onclick="saveRoutineGroup()"
+                                class="btn-primary w-full py-3.5 rounded-full text-xs font-extrabold shadow-sm">
+                            Create Shortcut
+                        </button>
+
+                        <div class="flex items-center gap-3 py-1">
+                            <div class="h-px flex-1 border-t border-theme"></div>
+                            <!--<span class="text-[10px] font-bold uppercase tracking-wider text-muted">-</span>
+                            <div class="h-px flex-1 border-t border-theme"></div>-->
+                        </div>
+
+                        <!--* Available Shortcut List Picker -->
+                        <div class="surface-alt rounded-3xl p-4">
+                            <h4 class="text-center text-xs font-extrabold mb-3.5">Service List</h4>
+                            <div id="availableServicesGrid" class="grid grid-cols-4 gap-y-3.5 gap-x-2">
+                                <!-- All services rendered via JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- AI Voice & Text Assistant Modal -->
+            <div id="modal-ai" class="hidden absolute inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end">
+                <div class="surface-card w-full rounded-t-[32px] p-5 pt-3 space-y-4 max-h-[85%] flex flex-col" style="color: var(--text-primary);">
+                    <!-- Grab Handle -->
+                    <div class="w-10 h-1 rounded-full bg-slate-300/80 mx-auto shrink-0"></div>
+
+                    <!-- Header -->
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-2xl btn-primary flex items-center justify-center shrink-0">
+                                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-base !font-semibold" style="font-weight: 600;">TnG AI Assistant</h3>
+                                <p class="text-[11px] text-muted">Ask anything or say where you want to go</p>
+                            </div>
+                        </div>
+                        <button data-close-modal="modal-ai" aria-label="Close AI Assistant" class="p-2 rounded-full surface-alt">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- Chat Messages Area -->
+                    <div id="aiChatMessages" class="overflow-y-auto no-scrollbar space-y-2.5 flex-1 min-h-[180px] p-1">
+                        <div class="surface-alt rounded-2xl rounded-tl-sm p-3 text-xs leading-relaxed max-w-[85%]">
+                            Hi! I can help you navigate the app or check your wallet. Try asking:<br>
+                            <strong>"Pay with QR"</strong>, <strong>"Check my spending"</strong>, or <strong>"Turn on Senior Mode"</strong>.
+                        </div>
+                    </div>
+
+                    <!-- Quick Suggestion Chips -->
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                        <button type="button" onclick="handleAiQuery('Transfer money')"
+                                class="px-3 py-1.5 rounded-full surface-alt text-[11px] font-bold shrink-0 hover:opacity-80 transition">
+                            💸 Transfer money
+                        </button>
+                        <button type="button" onclick="handleAiQuery('Show my DuitNow QR')"
+                                class="px-3 py-1.5 rounded-full surface-alt text-[11px] font-bold shrink-0 hover:opacity-80 transition">
+                            📲 Receive QR
+                        </button>
+                        <button type="button" onclick="handleAiQuery('What is my balance?')"
+                                class="px-3 py-1.5 rounded-full surface-alt text-[11px] font-bold shrink-0 hover:opacity-80 transition">
+                            💰 Check balance
+                        </button>
+                        <button type="button" onclick="handleAiQuery('Reload wallet')"
+                                class="px-3 py-1.5 rounded-full surface-alt text-[11px] font-bold shrink-0 hover:opacity-80 transition">
+                            ➕ Reload
+                        </button>
+                    </div>
+
+                    <!-- Text + Voice Input Bar -->
+                    <form onsubmit="submitAiForm(event)" class="flex items-center gap-2 pt-1">
+                        <button type="button" id="aiMicBtn" onclick="toggleAiVoice()"
+                                aria-label="Voice input"
+                                class="w-10 h-10 rounded-full surface-alt flex items-center justify-center shrink-0 hover:opacity-80 active:scale-95 transition">
+                            <i data-lucide="mic" class="w-4 h-4 text-brand-primary"></i>
+                        </button>
+
+                        <input id="aiTextInput" type="text" placeholder="Type or tap mic to speak..."
+                            style="color: var(--text-primary);"
+                            class="flex-1 px-3.5 py-2.5 rounded-full surface-alt text-xs outline-none focus:ring-2 focus:ring-blue-500">
+
+                        <button type="submit" aria-label="Send message"
+                                class="w-10 h-10 rounded-full btn-primary flex items-center justify-center shrink-0 active:scale-95 transition">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+
+
+        </main>
+    </div>
+        <script src="script.js"></script>
+</body>
+</html>
